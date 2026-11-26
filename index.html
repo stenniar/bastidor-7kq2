@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Central Danny Araújo · Leads, propostas e projetos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --navy: #122B34; --navy-2: #0C1F27; --azul: #2F6F9F; --azul-cl: #9CC3E0;
+  --ouro: #B08A57; --ouro-cl: #CDAA78; --creme: #F4EFE6; --gelo: #EDF1F2; --branco: #FAF7F2;
+  --tinta: #122B34; --suave: #5B6B71; --ln: rgba(18,43,52,.12); --ln2: rgba(18,43,52,.2);
+  --verde: #2E7D5B; --verm: #B3412E; --amar: #B7791F;
+  --r: 16px; --sans: "Plus Jakarta Sans", system-ui, sans-serif; --serif: "Playfair Display", Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--sans); background: var(--gelo); color: var(--tinta); font-size: 14.5px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--azul); }
+.hidden { display: none !important; }
+
+/* ---------- Topo ---------- */
+header.topo { position: sticky; top: 0; z-index: 20; background: var(--navy-2); color: var(--gelo); display: flex; align-items: center; gap: 18px; padding: 10px 20px; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+.marca em { font-family: var(--serif); color: var(--ouro-cl); font-weight: 400; }
+nav.abas { display: flex; gap: 4px; background: rgba(255,255,255,.06); border-radius: 999px; padding: 4px; }
+nav.abas button { border: 0; background: none; padding: 8px 14px; border-radius: 999px; color: rgba(237,241,242,.75); font-weight: 600; font-size: 13.5px; }
+nav.abas button.on { background: var(--creme); color: var(--navy); }
+nav.abas .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--verm); color: #fff; font-size: 11px; margin-left: 6px; padding: 0 5px; }
+.topo .dir { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.modo { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(205,170,120,.18); color: var(--ouro-cl); font-weight: 700; }
+.bt { border: 1px solid var(--ln2); background: #fff; border-radius: 10px; padding: 8px 13px; font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--tinta); }
+.bt:hover { border-color: var(--azul); }
+.bt.pri { background: var(--ouro); border-color: var(--ouro); color: var(--navy-2); }
+.bt.nav { background: var(--navy); border-color: var(--navy); color: var(--gelo); }
+.bt.wa { background: #1F8A5B; border-color: #1F8A5B; color: #fff; }
+.bt.sm { padding: 5px 9px; font-size: 12.5px; border-radius: 8px; }
+.bt.fantasma { background: transparent; border-color: rgba(237,241,242,.3); color: var(--gelo); }
+main { padding: 20px; max-width: 1500px; margin: 0 auto; }
+h1, h2, h3 { margin: 0; letter-spacing: -.015em; }
+h1 em, h2 em { font-family: var(--serif); font-weight: 400; color: var(--azul); }
+.cab { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.cab p { margin: 4px 0 0; color: var(--suave); }
+
+/* ---------- Cartões ---------- */
+.card { background: var(--branco); border: 1px solid var(--ln); border-radius: var(--r); padding: 16px; }
+.grade { display: grid; gap: 14px; }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 980px) { .g3, .g4, .g2 { grid-template-columns: minmax(0, 1fr); } }
+.kpi small { color: var(--suave); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.kpi b { display: block; font-size: 30px; letter-spacing: -.03em; margin-top: 4px; }
+.kpi span { color: var(--suave); font-size: 13px; }
+.lista-tit { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 700; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(18,43,52,.07); color: var(--navy); white-space: nowrap; }
+.pill.verm { background: rgba(179,65,46,.12); color: var(--verm); }
+.pill.amar { background: rgba(183,121,31,.14); color: var(--amar); }
+.pill.verde { background: rgba(46,125,91,.12); color: var(--verde); }
+.pill.azul { background: rgba(47,111,159,.12); color: var(--azul); }
+.pill.ouro { background: rgba(176,138,87,.16); color: #7E5F33; }
+.vazio { color: var(--suave); font-size: 13.5px; padding: 10px 0; }
+
+/* Linha de lead (listas) */
+.linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid var(--ln); cursor: pointer; }
+.linha:first-of-type { border-top: 0; }
+.linha:hover .nm { color: var(--azul); }
+.linha .nm { font-weight: 700; }
+.linha .sub { color: var(--suave); font-size: 12.5px; margin-top: 2px; }
+.linha .acs { display: flex; gap: 6px; align-items: center; }
+
+/* ---------- Funil (kanban) ---------- */
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; background: #fff; border: 1px solid var(--ln2); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font-weight: 600; font-size: 13px; color: var(--suave); }
+.seg button.on { background: var(--navy); color: var(--gelo); }
+input.busca, .campo input, .campo select, .campo textarea { width: 100%; border: 1px solid var(--ln2); border-radius: 10px; padding: 9px 11px; background: #fff; }
+input.busca { width: 220px; }
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 10px; align-items: start; }
+.col { background: rgba(18,43,52,.045); border-radius: var(--r); padding: 10px; min-height: 200px; }
+.col.alvo { outline: 2px dashed var(--azul); outline-offset: -4px; background: rgba(47,111,159,.07); }
+.col-cab { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 10px; }
+.col-cab b { font-size: 13.5px; }
+.col-cab span { color: var(--suave); font-size: 12px; }
+.col-cab .soma { display: block; color: var(--verde); font-weight: 700; font-size: 11.5px; }
+.col-prazo { font-size: 11.5px; color: var(--suave); padding: 0 4px 8px; }
+.cartao { background: #fff; border: 1px solid var(--ln); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; cursor: grab; box-shadow: 0 1px 2px rgba(18,43,52,.05); }
+.cartao:hover { border-color: var(--azul); }
+.cartao.arrastando { opacity: .45; }
+.cartao .nm { font-weight: 700; font-size: 14px; }
+.cartao .emp { color: var(--suave); font-size: 12.5px; }
+.cartao .rod { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.cartao .barra { height: 4px; border-radius: 4px; background: var(--ln); margin-top: 9px; overflow: hidden; }
+.cartao .barra i { display: block; height: 100%; background: var(--ouro); }
+
+/* ---------- Processo ---------- */
+.trilha { display: grid; gap: 10px; }
+.trilha-grupo { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); margin: 6px 0 2px; }
+.passos { display: flex; gap: 0; overflow-x: auto; padding: 4px 2px 8px; align-items: flex-start; }
+.passo { flex: 1 0 140px; position: relative; border: 0; background: none; text-align: left; padding: 0 10px 0 0; }
+.passo .bola { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--ln2); font-weight: 800; position: relative; z-index: 1; }
+.passo::before { content: ""; position: absolute; top: 16px; left: 34px; right: 0; height: 2px; background: var(--ln2); }
+.passo:last-child::before { display: none; }
+.passo .t { display: block; font-weight: 700; margin-top: 8px; font-size: 13.5px; }
+.passo .p { display: block; color: var(--suave); font-size: 12px; margin-top: 2px; }
+.passo .q { display: inline-block; margin-top: 6px; }
+.passo.on .bola { background: var(--navy); border-color: var(--navy); color: var(--creme); }
+.passo.on .t { color: var(--azul); }
+.passo.entrega .bola { border-color: var(--ouro); }
+.passo.entrega.on .bola { background: var(--ouro); border-color: var(--ouro); color: var(--navy); }
+.detalhe h2 { font-size: 22px; }
+.detalhe .meta { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.bloco { margin-top: 16px; }
+.bloco > b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--suave); margin-bottom: 8px; }
+.bloco ul { margin: 0; padding-left: 18px; line-height: 1.7; }
+.script { border: 1px solid var(--ln); border-radius: 12px; padding: 11px 12px; background: #fff; margin-bottom: 8px; }
+.script b { font-size: 13px; }
+.script pre { white-space: pre-wrap; font: inherit; font-size: 13.5px; line-height: 1.55; margin: 6px 0 8px; color: var(--tinta); }
+.script .acs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- Gaveta (lead) ---------- */
+.fundo { position: fixed; inset: 0; background: rgba(9,23,30,.45); z-index: 40; }
+.gaveta { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100%); background: var(--gelo); z-index: 41; overflow-y: auto; box-shadow: -20px 0 50px rgba(9,23,30,.25); }
+.g-topo { position: sticky; top: 0; background: var(--navy); color: var(--gelo); padding: 16px 18px; z-index: 2; }
+.g-topo h2 { font-size: 20px; }
+.g-topo .sub { color: rgba(237,241,242,.7); font-size: 13px; margin-top: 3px; }
+.g-topo .acs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.g-topo .fechar { position: absolute; top: 12px; right: 12px; border: 0; background: rgba(255,255,255,.1); color: var(--gelo); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; }
+.g-corpo { padding: 16px 18px 40px; display: grid; gap: 14px; }
+.etapas-mini { display: flex; gap: 3px; margin-top: 12px; }
+.etapas-mini i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.16); }
+.etapas-mini i.on { background: var(--ouro-cl); }
+.campo { display: grid; gap: 5px; }
+.campo label { font-size: 12px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .campos { grid-template-columns: 1fr; } }
+.check { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--ln); cursor: pointer; }
+.check:first-of-type { border-top: 0; }
+.check input { width: 17px; height: 17px; accent-color: var(--verde); margin-top: 1px; }
+.check.feito span { color: var(--suave); text-decoration: line-through; }
+.saida { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(46,125,91,.08); color: var(--verde); font-size: 13px; font-weight: 600; }
+.hist { display: grid; gap: 8px; }
+.hist div { font-size: 13px; padding-left: 12px; border-left: 2px solid var(--ln2); }
+.hist small { display: block; color: var(--suave); font-size: 11.5px; }
+.dados { display: grid; gap: 6px; font-size: 13.5px; }
+.dados div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--ln); padding-bottom: 5px; }
+.dados div span:first-child { color: var(--suave); }
+.salvo { font-size: 12px; color: var(--verde); font-weight: 700; }
+
+/* ---------- Modal / login / toast ---------- */
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(9,23,30,.5); padding: 16px; }
+.modal .card { width: min(460px, 100%); display: grid; gap: 12px; }
+.login { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(170deg, var(--navy-2), var(--navy)); padding: 20px; }
+.login .card { width: min(400px, 100%); display: grid; gap: 12px; }
+.login h1 { font-size: 24px; }
+.erro { color: var(--verm); font-size: 13px; font-weight: 600; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: var(--gelo); padding: 10px 16px; border-radius: 999px; font-weight: 600; z-index: 60; font-size: 13.5px; }
+.barras { display: grid; gap: 8px; }
+.barras div { display: grid; grid-template-columns: 140px 1fr 44px; gap: 10px; align-items: center; font-size: 13px; }
+.barras i { display: block; height: 10px; border-radius: 6px; background: var(--azul); min-width: 2px; }
+.barras b { text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<section class="login hidden" id="tela-login">
+  <form class="card" id="form-login">
+    <div class="marca" style="color:var(--navy)">◐ <span>Central <em>Danny Araújo</em></span></div>
+    <h1>Entrar</h1>
+    <p style="margin:0;color:var(--suave)">Leads do site, propostas e projetos em um só lugar.</p>
+    <div class="campo"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
+    <div class="campo"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" required></div>
+    <p class="erro" id="l-erro"></p>
+    <button class="bt nav" type="submit">Entrar</button>
+    <button class="bt" type="button" id="bt-demo">Ver em modo demonstração</button>
+  </form>
+</section>
+
+<!-- ===== APP ===== -->
+<div id="app" class="hidden">
+  <header class="topo">
+    <div class="marca">◐ <span>Central <em>Danny Araújo</em></span></div>
+    <nav class="abas" id="abas">
+      <button data-v="hoje" class="on">Hoje</button>
+      <button data-v="funil">Funil</button>
+      <button data-v="processo">Processo</button>
+      <button data-v="numeros">Números</button>
+    </nav>
+    <div class="dir">
+      <span class="modo hidden" id="selo-demo">Modo demonstração</span>
+      <button class="bt pri sm" id="bt-novo">+ Novo lead</button>
+      <button class="bt fantasma sm" id="bt-atualizar" title="Buscar leads novos">↻</button>
+      <button class="bt fantasma sm" id="bt-sair">Sair</button>
+    </div>
+  </header>
+  <main id="vista"></main>
+</div>
+
+<div id="camada"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO
+   ===================================================================== */
+var CONFIG = {
+  supabaseUrl: 'https://lebvoxferenmncuddkhs.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlYnZveGZlcmVubW5jdWRka2hzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MzE4MjUsImV4cCI6MjExMTIwNzgyNX0.YINEQ9ZfuLhFg7ikOYjgvUng7bRfkPbomq1TUWIYfag',
+  linkAgenda: 'https://www.dannyaraujo.com.br/#agenda'
+};
+
+/* =====================================================================
+   O PROCESSO (do primeiro contato ao pós-projeto). Edite à vontade.
+   {nome} {empresa} {agenda} viram os dados do lead nos roteiros.
+   ===================================================================== */
+var ETAPAS = [
+  { id: 'novo', grupo: 'comercial', nome: 'Novo lead', prazo: 'Responder em até 15 min', horas: 0.25,
+    objetivo: 'Fazer o primeiro contato enquanto o interesse está quente.',
+    checklist: ['Ler o diagnóstico ou a simulação que a pessoa fez no site', 'Mandar a mensagem de boas-vindas pelo WhatsApp', 'Perguntar o que motivou a busca agora', 'Oferecer dois horários para a conversa gratuita'],
+    scripts: [
+      { t: 'Boas-vindas (lead do site)', x: 'Oi, {nome}! Aqui é a Danny. Vi que você fez o diagnóstico no site e já te mandei o resultado. Fiquei curiosa: o que te fez olhar para as vendas da {empresa} agora?' },
+      { t: 'Convite para a conversa', x: 'Pelo que você respondeu, dá para destravar bastante coisa. Que tal uma conversa gratuita de 45 min para eu entender a sua operação? Escolha o melhor horário aqui: {agenda}' }
+    ],
+    saida: 'A pessoa respondeu e tem perfil (tem procura, tem time ou decide a compra).' },
+  { id: 'contato', grupo: 'comercial', nome: 'Em conversa', prazo: 'Agendar em até 48 h', horas: 48,
+    objetivo: 'Confirmar o perfil e marcar a conversa de diagnóstico.',
+    checklist: ['Confirmar se tem procura de clientes hoje', 'Confirmar quem decide a contratação', 'Entender o tamanho do time comercial', 'Enviar o link da agenda', 'Se não respondeu: retomar no dia seguinte, em 3 e em 5 dias'],
+    scripts: [
+      { t: 'Retomada (D+1)', x: 'Oi, {nome}! Passando para saber se conseguiu ver os horários. Se preferir, me diga o melhor dia e eu encaixo: {agenda}' },
+      { t: 'Retomada (D+3)', x: '{nome}, uma pergunta rápida: hoje, de cada 10 pessoas que procuram a {empresa}, quantas você acha que compram? Essa resposta já diz muito sobre onde está o maior ganho.' },
+      { t: 'Última tentativa (D+5)', x: '{nome}, vou encerrar o contato por aqui para não te incomodar. Quando fizer sentido olhar para as vendas, é só me chamar. Fico à disposição!' }
+    ],
+    saida: 'Conversa de diagnóstico agendada.' },
+  { id: 'agendado', grupo: 'comercial', nome: 'Diagnóstico agendado', prazo: 'Confirmar na véspera', horas: 24,
+    objetivo: 'Garantir que a pessoa compareça e que você chegue preparada.',
+    checklist: ['Pesquisar a empresa: site, Instagram, Google, avaliações', 'Fazer um teste: chamar a empresa como cliente e medir o tempo de resposta', 'Confirmar a conversa na véspera', 'Separar 3 perguntas específicas para esse caso'],
+    scripts: [
+      { t: 'Confirmação na véspera', x: 'Oi, {nome}! Confirmando nossa conversa de amanhã. Se puder, traga uma ideia de quantos clientes procuram a {empresa} por mês e quantos fecham. Até amanhã!' }
+    ],
+    saida: 'Conversa realizada.' },
+  { id: 'diagnostico', grupo: 'comercial', nome: 'Diagnóstico feito', prazo: 'Resumo + proposta em até 48 h', horas: 48,
+    objetivo: 'Mostrar onde a venda trava e deixar claro o valor de resolver.',
+    checklist: ['Roteiro: como o cliente chega, quem atende, em quanto tempo, como fecha, o que acontece com quem não compra', 'Calcular com a pessoa quanto dinheiro fica na mesa por ano', 'Combinar o próximo passo e a data da proposta', 'Enviar resumo da conversa em até 24 h', 'Montar a proposta (escopo: organização, IA, sistema ou combinação)'],
+    scripts: [
+      { t: 'Resumo pós-conversa', x: '{nome}, obrigada pela conversa! Resumo do que vimos:\n1. Onde a venda trava hoje: ...\n2. Quanto isso custa por ano: ...\n3. O que eu faria primeiro: ...\nAté (data) te envio a proposta com o plano completo.' }
+    ],
+    saida: 'Proposta enviada.' },
+  { id: 'proposta', grupo: 'comercial', nome: 'Proposta enviada', prazo: 'Retornar em 2, 5 e 10 dias', horas: 48,
+    objetivo: 'Tirar dúvidas e levar a uma decisão, sim ou não.',
+    checklist: ['Apresentar a proposta em reunião ou áudio, não só por PDF', 'Retorno em 2 dias', 'Retorno em 5 dias com um dado novo ou exemplo de resultado', 'Retorno em 10 dias pedindo uma decisão'],
+    scripts: [
+      { t: 'Retorno (2 dias)', x: 'Oi, {nome}! Conseguiu olhar a proposta? Se quiser, explico em 10 minutos por chamada qualquer ponto.' },
+      { t: 'Retorno (5 dias)', x: '{nome}, lembrei de você: na AmorSaúde Natal, organizar o atendimento levou o faturamento de R$ 40 mil para R$ 97 mil em 60 dias. Quer que eu mostre como isso se aplica à {empresa}?' },
+      { t: 'Pedido de decisão (10 dias)', x: '{nome}, para eu organizar minha agenda de projetos: faz sentido seguirmos agora, mais para frente, ou não é o momento? Qualquer resposta me ajuda.' }
+    ],
+    saida: 'A pessoa sinalizou interesse em fechar ou pediu ajuste.' },
+  { id: 'negociacao', grupo: 'comercial', nome: 'Negociação', prazo: 'Fechar em até 7 dias', horas: 168,
+    objetivo: 'Ajustar escopo, prazo ou pagamento sem perder margem.',
+    checklist: ['Entender a objeção real (preço, momento, confiança, sócio)', 'Oferecer ajuste de escopo antes de desconto', 'Enviar contrato (Advocacia Ribeiro)', 'Combinar forma de pagamento e data de início'],
+    scripts: [
+      { t: 'Objeção de preço', x: '{nome}, entendo. Pelas contas que fizemos, a {empresa} deixa cerca de R$ ... por ano na mesa. O projeto se paga se recuperarmos uma parte disso. Quer que eu ajuste o escopo para começarmos pelo que dá retorno mais rápido?' }
+    ],
+    saida: 'Contrato assinado e primeiro pagamento confirmado.' },
+  { id: 'ganho', grupo: 'comercial', nome: 'Fechado', prazo: 'Kickoff em até 5 dias', horas: 120,
+    objetivo: 'Transformar a venda em um começo de projeto organizado.',
+    checklist: ['Contrato assinado', 'Primeiro pagamento confirmado', 'Emitir nota fiscal (Bernardo Consultoria)', 'Marcar a reunião de início (kickoff)', 'Mover para Onboarding'],
+    scripts: [
+      { t: 'Boas-vindas ao projeto', x: 'Seja bem-vinda(o), {nome}! Que alegria começar com a {empresa}. Vou te mandar a data do nosso início e a lista do que preciso para começar.' }
+    ],
+    saida: 'Kickoff marcado.' },
+  { id: 'onboarding', grupo: 'entrega', nome: 'Onboarding', prazo: 'Até 7 dias', horas: 168,
+    objetivo: 'Alinhar expectativas e reunir tudo o que o projeto precisa.',
+    checklist: ['Kickoff: objetivo, metas, responsáveis e cronograma', 'Criar o grupo do projeto no WhatsApp', 'Receber acessos: WhatsApp da empresa, planilhas, CRM, anúncios', 'Coletar números dos últimos 3 meses', 'Entrevistar quem atende e quem vende'],
+    scripts: [
+      { t: 'Lista para começar', x: '{nome}, para o nosso início preciso de:\n1. Acesso ao WhatsApp/CRM usado nas vendas\n2. Números dos últimos 3 meses (procura, vendas, valor médio)\n3. 30 min com quem atende e com quem vende\nPode me enviar até (data)?' }
+    ],
+    saida: 'Dados e acessos recebidos.' },
+  { id: 'raiox', grupo: 'entrega', nome: 'Passo 1 · Diagnóstico', prazo: 'Até 15 dias', horas: 360,
+    objetivo: 'Medir onde o cliente desiste e definir o plano de ação.',
+    checklist: ['Mapear o caminho do cliente do primeiro contato até a compra', 'Medir quantos passam por cada etapa', 'Listar os problemas em ordem do que mais custa dinheiro', 'Apresentar o plano de ação ao cliente', 'Aprovar o plano e as metas'],
+    scripts: [
+      { t: 'Apresentação do diagnóstico', x: '{nome}, o diagnóstico da {empresa} está pronto. Vamos marcar 1 hora para eu apresentar o que encontramos e o plano? Sugiro (dia/hora).' }
+    ],
+    saida: 'Plano de ação aprovado.' },
+  { id: 'implantacao', grupo: 'entrega', nome: 'Passo 2 · Implantação', prazo: '30 a 60 dias', horas: 1440,
+    objetivo: 'Colocar o novo jeito de vender em prática, com as ferramentas no ar.',
+    checklist: ['Definir quem atende, em quanto tempo e com qual roteiro', 'Montar a régua de retorno para quem não fechou', 'Colocar o sistema de vendas no ar', 'Configurar a IA de atendimento e/ou de propostas', 'Montar o painel de resultados', 'Treinar o time e acompanhar as primeiras semanas'],
+    scripts: [
+      { t: 'Atualização semanal', x: '{nome}, resumo da semana na {empresa}:\n✅ Feito: ...\n🔜 Próxima semana: ...\n⚠️ Preciso de você: ...' }
+    ],
+    saida: 'Processo e ferramentas rodando com o time.' },
+  { id: 'acompanhamento', grupo: 'entrega', nome: 'Passo 3 · Acompanhamento', prazo: '90 dias', horas: 2160,
+    objetivo: 'Garantir que o resultado fique, sem depender de mim.',
+    checklist: ['Reunião semanal curta com o time (meta x realizado)', 'Análise dos “nãos” do período', 'Revisão de 30 dias', 'Revisão de 60 dias', 'Revisão de 90 dias com antes e depois'],
+    scripts: [
+      { t: 'Revisão de 30 dias', x: '{nome}, fechamos 30 dias! Antes: ...% de fechamento. Agora: ...%. Vamos marcar 30 min para olharmos juntos os próximos ajustes?' }
+    ],
+    saida: 'Metas atingidas ou plano de continuidade definido.' },
+  { id: 'concluido', grupo: 'entrega', nome: 'Concluído', prazo: 'Em até 15 dias do fim', horas: 360,
+    objetivo: 'Transformar o resultado em prova, indicação e renovação.',
+    checklist: ['Relatório final com antes e depois', 'Pedir depoimento (texto ou vídeo)', 'Pedir autorização para usar como caso no site', 'Pedir 2 indicações', 'Oferecer acompanhamento mensal'],
+    scripts: [
+      { t: 'Pedido de depoimento', x: '{nome}, foi um prazer trabalhar com a {empresa}! Você me ajudaria com 2 ou 3 frases sobre como era antes e o que mudou? Pode ser por áudio, eu transcrevo.' },
+      { t: 'Pedido de indicação', x: '{nome}, você conhece 2 empresários que vivem o mesmo problema que a {empresa} vivia? Ofereço a eles a mesma conversa de diagnóstico gratuita.' }
+    ],
+    saida: 'Depoimento e indicações recebidos.' }
+];
+var PERDIDO = { id: 'perdido', nome: 'Perdido' };
+var MOTIVOS_PERDA = ['Sem resposta', 'Sem perfil', 'Preço', 'Não é o momento', 'Fechou com outra pessoa', 'Outro'];
+var ORIGENS = { site_diagnostico: 'Diagnóstico do site', site_calculadora: 'Calculadora do site', site_agenda: 'Agenda do site', whatsapp: 'WhatsApp oficial', indicacao: 'Indicação', instagram: 'Instagram', linkedin: 'LinkedIn', chama: 'Chama Cine', manual: 'Manual' };
+var ETAPA = {}; ETAPAS.forEach(function (e, i) { e.i = i; ETAPA[e.id] = e; }); ETAPA.perdido = PERDIDO;
+
+/* =====================================================================
+   DADOS: Supabase (com login) ou demonstração (fica só neste navegador)
+   ===================================================================== */
+var sb = null, MODO = 'supabase', LEADS = [];
+// Armazenamento local seguro (alguns navegadores bloqueiam o localStorage; aí guarda só na memória)
+var MEM = {};
+var LS = {
+  get: function (k) { try { return localStorage.getItem(k); } catch (e) { return MEM[k] == null ? null : MEM[k]; } },
+  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { MEM[k] = v; } },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) { delete MEM[k]; } }
+};
+function demoInicial() {
+  var h = Date.now(), d = function (dias) { return new Date(h + dias * 864e5).toISOString().slice(0, 10); };
+  var m = function (min) { return new Date(h - min * 6e4).toISOString(); };
+  return [
+    { id: 'd1', criado_em: m(6), origem: 'site_diagnostico', nome: 'Paula Medeiros (exemplo)', whatsapp: '5584999990001', empresa: 'Clínica Sorriso Pleno', etapa: 'novo', proxima_acao: 'Responder em até 15 min', proxima_data: d(0), dados: { pontuacao: 3, nivel: 'Operação de Risco', pendentes: ['Resposta em 15 minutos', 'Retorno a quem não fechou', 'Triagem prévia', 'Clientes em um sistema', 'Números na mão', 'Análise dos nãos'] }, whatsapp_enviado: true, checklist: {}, historico: [{ em: m(6), tipo: 'site', texto: 'Lead pelo site (autodiagnostico): 3/9 · Operação de Risco' }] },
+    { id: 'd2', criado_em: m(95), origem: 'site_calculadora', nome: 'Rafael Costa (exemplo)', whatsapp: '5584999990002', empresa: 'Solar Nordeste', etapa: 'novo', proxima_acao: 'Responder em até 15 min', proxima_data: d(0), dados: { leads_mes: 200, ticket_medio: 18000, conversao_atual: 4, conversao_meta: 7, receita_mesa_ano: 1296000 }, whatsapp_enviado: false, whatsapp_erro: 'sem_provedor', checklist: {}, historico: [] },
+    { id: 'd3', criado_em: m(60 * 30), origem: 'instagram', nome: 'Juliana Freitas (exemplo)', whatsapp: '5584999990003', empresa: 'Studio JF Estética', etapa: 'contato', proxima_acao: 'Retomada D+3', proxima_data: d(-1), checklist: { contato: [true, true, false, false, false] }, historico: [] },
+    { id: 'd4', criado_em: m(60 * 72), origem: 'site_agenda', nome: 'Marcos Lima (exemplo)', whatsapp: '5584999990004', empresa: 'Lima Engenharia', etapa: 'agendado', proxima_acao: 'Conversa de diagnóstico', proxima_data: d(1), dados: { desafio: 'Muita procura e pouca venda' }, checklist: {}, historico: [] },
+    { id: 'd5', criado_em: m(60 * 24 * 9), origem: 'indicacao', nome: 'Carla Duarte (exemplo)', whatsapp: '5584999990005', empresa: 'Duarte Odonto', etapa: 'proposta', valor: 12000, proxima_acao: 'Retorno de 5 dias', proxima_data: d(0), checklist: { proposta: [true, true, false, false] }, historico: [] },
+    { id: 'd6', criado_em: m(60 * 24 * 15), origem: 'linkedin', nome: 'Bruno Alves (exemplo)', whatsapp: '5584999990006', empresa: 'TechSul Telecom', etapa: 'negociacao', valor: 18500, proxima_acao: 'Enviar contrato', proxima_data: d(2), checklist: {}, historico: [] },
+    { id: 'd7', criado_em: m(60 * 24 * 40), origem: 'chama', nome: 'Helena Rocha (exemplo)', whatsapp: '5584999990007', empresa: 'Rocha Imóveis', etapa: 'implantacao', valor: 22000, proxima_acao: 'Treinar o time no sistema', proxima_data: d(3), checklist: { implantacao: [true, true, true, false, false, false] }, historico: [] },
+    { id: 'd8', criado_em: m(60 * 24 * 20), origem: 'site_diagnostico', nome: 'Diego Nunes (exemplo)', whatsapp: '5584999990008', empresa: 'Nunes Pet', etapa: 'perdido', motivo_perda: 'Não é o momento', checklist: {}, historico: [] }
+  ];
+}
+var store = {
+  carregar: function () {
+    if (MODO === 'demo') {
+      var s = LS.get('central_demo');
+      LEADS = s ? JSON.parse(s) : demoInicial();
+      return Promise.resolve();
+    }
+    return sb.from('leads').select('*').order('criado_em', { ascending: false }).then(function (r) {
+      if (r.error) throw r.error;
+      LEADS = r.data || [];
+    });
+  },
+  salvar: function (l) {
+    if (MODO === 'demo') { LS.set('central_demo', JSON.stringify(LEADS)); return Promise.resolve(); }
+    var c = Object.assign({}, l); delete c.id; delete c.criado_em; delete c.atualizado_em;
+    return sb.from('leads').update(c).eq('id', l.id).then(function (r) { if (r.error) throw r.error; });
+  },
+  criar: function (l) {
+    if (MODO === 'demo') { l.id = 'n' + Date.now(); l.criado_em = new Date().toISOString(); LEADS.unshift(l); LS.set('central_demo', JSON.stringify(LEADS)); return Promise.resolve(l); }
+    return sb.from('leads').insert(l).select().single().then(function (r) { if (r.error) throw r.error; LEADS.unshift(r.data); return r.data; });
+  }
+};
+
+/* =====================================================================
+   UTILITÁRIOS
+   ===================================================================== */
+function $(s, el) { return (el || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function brl(n) { return 'R$ ' + Math.round(+n || 0).toLocaleString('pt-BR'); }
+function hoje() { return new Date().toISOString().slice(0, 10); }
+function fmtData(d) { if (!d) return ''; var p = d.slice(0, 10).split('-'); return p[2] + '/' + p[1]; }
+function fmtTel(w) { w = String(w || ''); var n = w.slice(2); return n ? '(' + n.slice(0, 2) + ') ' + n.slice(2, n.length - 4) + '-' + n.slice(-4) : ''; }
+function minutosDesde(iso) { return Math.round((Date.now() - new Date(iso).getTime()) / 6e4); }
+function tempo(min) { if (min < 60) return min + ' min'; if (min < 1440) return Math.round(min / 60) + ' h'; return Math.round(min / 1440) + ' d'; }
+function preencher(txt, l) { var pn = String(l.nome || '').replace(/\s*\(exemplo\)/, '').split(' ')[0]; return txt.replace(/\{nome\}/g, pn).replace(/\{empresa\}/g, l.empresa || 'sua empresa').replace(/\{agenda\}/g, CONFIG.linkAgenda); }
+function linkWa(l, txt) { return 'https://wa.me/' + l.whatsapp + (txt ? '?text=' + encodeURIComponent(txt) : ''); }
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
+function aberto(l) { return l.etapa !== 'perdido' && l.etapa !== 'concluido'; }
+function progresso(l) { var e = ETAPA[l.etapa]; if (!e || !e.checklist) return 0; var c = (l.checklist || {})[l.etapa] || []; return Math.round(c.filter(Boolean).length / e.checklist.length * 100); }
+function atrasado(l) { return aberto(l) && l.proxima_data && l.proxima_data < hoje(); }
+function pillEtapa(l) { var e = ETAPA[l.etapa] || { nome: l.etapa }; var cls = l.etapa === 'perdido' ? 'verm' : (e.grupo === 'entrega' ? 'ouro' : 'azul'); return '<span class="pill ' + cls + '">' + esc(e.nome) + '</span>'; }
+function historico(l, tipo, texto) { l.historico = (l.historico || []).concat([{ em: new Date().toISOString(), tipo: tipo, texto: texto }]); }
+
+/* =====================================================================
+   VISTAS
+   ===================================================================== */
+var VISTA = 'hoje', GRUPO = 'comercial', BUSCA = '', PASSO_SEL = 'novo';
+
+function render() {
+  document.querySelectorAll('#abas button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === VISTA); });
+  var urg = LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + LEADS.filter(atrasado).length;
+  var bHoje = $('#abas [data-v="hoje"]');
+  bHoje.innerHTML = 'Hoje' + (urg ? '<span class="badge">' + urg + '</span>' : '');
+  ({ hoje: vHoje, funil: vFunil, processo: vProcesso, numeros: vNumeros })[VISTA]();
+}
+
+function linhaLead(l, extra) {
+  return '<div class="linha" data-abrir="' + l.id + '"><div><div class="nm">' + esc(l.nome) + '</div><div class="sub">' + esc(l.empresa || '') + (l.empresa ? ' · ' : '') + esc(l.proxima_acao || 'Sem próxima ação') + (l.proxima_data ? ' · ' + fmtData(l.proxima_data) : '') + '</div></div>' +
+    '<div class="acs">' + (extra || '') + pillEtapa(l) + '<a class="bt wa sm" href="' + linkWa(l) + '" target="_blank" rel="noopener" data-parar>WhatsApp</a></div></div>';
+}
+
+function vHoje() {
+  var novos = LEADS.filter(function (l) { return l.etapa === 'novo'; }).sort(function (a, b) { return a.criado_em < b.criado_em ? -1 : 1; });
+  var acoes = LEADS.filter(function (l) { return aberto(l) && l.etapa !== 'novo' && l.proxima_data && l.proxima_data <= hoje(); }).sort(function (a, b) { return a.proxima_data < b.proxima_data ? -1 : 1; });
+  var semana = LEADS.filter(function (l) { var lim = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10); return aberto(l) && l.proxima_data > hoje() && l.proxima_data <= lim; }).sort(function (a, b) { return a.proxima_data < b.proxima_data ? -1 : 1; });
+  var semAcao = LEADS.filter(function (l) { return aberto(l) && !l.proxima_data; });
+  var naoEnviado = LEADS.filter(function (l) { return l.etapa === 'novo' && (l.origem || '').indexOf('site_') === 0 && l.origem !== 'site_agenda' && !l.whatsapp_enviado; });
+  var dia = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  $('#vista').innerHTML =
+    '<div class="cab"><div><h1>' + (new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite') + ', <em>Danny.</em></h1><p>' + dia + ' · ' + novos.length + ' lead(s) para responder e ' + acoes.length + ' ação(ões) para hoje.</p></div></div>' +
+    '<div class="grade g2">' +
+      '<div class="card"><div class="lista-tit">⚡ Responder agora <span class="pill verm">meta: 15 min</span></div>' +
+        (novos.length ? novos.map(function (l) { var mi = minutosDesde(l.criado_em); return linhaLead(l, '<span class="pill ' + (mi > 15 ? 'verm' : 'verde') + '">há ' + tempo(mi) + '</span>'); }).join('') : '<p class="vazio">Nenhum lead esperando. 👏</p>') +
+        (naoEnviado.length ? '<p class="vazio" style="color:var(--amar)">⚠️ ' + naoEnviado.length + ' lead(s) preencheram o site mas ainda não pediram o diagnóstico no WhatsApp. Chame você, pelo roteiro de boas-vindas.</p>' : '') +
+      '</div>' +
+      '<div class="card"><div class="lista-tit">📌 Ações de hoje e atrasadas</div>' +
+        (acoes.length ? acoes.map(function (l) { return linhaLead(l, atrasado(l) ? '<span class="pill verm">atrasada</span>' : ''); }).join('') : '<p class="vazio">Nada para hoje.</p>') +
+      '</div>' +
+      '<div class="card"><div class="lista-tit">🗓️ Próximos 7 dias</div>' +
+        (semana.length ? semana.map(function (l) { return linhaLead(l); }).join('') : '<p class="vazio">Agenda livre.</p>') +
+      '</div>' +
+      '<div class="card"><div class="lista-tit">❓ Sem próxima ação definida</div>' +
+        (semAcao.length ? semAcao.map(function (l) { return linhaLead(l); }).join('') : '<p class="vazio">Todo lead aberto tem um próximo passo. Assim que é.</p>') +
+      '</div>' +
+    '</div>';
+}
+
+function vFunil() {
+  var cols = ETAPAS.filter(function (e) { return e.grupo === GRUPO; });
+  var q = BUSCA.toLowerCase();
+  var lista = LEADS.filter(function (l) { return !q || (l.nome + ' ' + (l.empresa || '')).toLowerCase().indexOf(q) >= 0; });
+  var perdidos = lista.filter(function (l) { return l.etapa === 'perdido'; });
+  $('#vista').innerHTML =
+    '<div class="cab"><div><h1>Funil de <em>vendas e projetos</em></h1><p>Arraste os cartões entre as etapas ou toque para abrir o roteiro.</p></div>' +
+    '<div class="filtros"><div class="seg"><button data-g="comercial" class="' + (GRUPO === 'comercial' ? 'on' : '') + '">Comercial</button><button data-g="entrega" class="' + (GRUPO === 'entrega' ? 'on' : '') + '">Projetos</button><button data-g="perdido" class="' + (GRUPO === 'perdido' ? 'on' : '') + '">Perdidos (' + perdidos.length + ')</button></div>' +
+    '<input class="busca" id="busca" placeholder="Buscar nome ou empresa" value="' + esc(BUSCA) + '"></div></div>' +
+    (GRUPO === 'perdido'
+      ? '<div class="card">' + (perdidos.length ? perdidos.map(function (l) { return linhaLead(l, '<span class="pill">' + esc(l.motivo_perda || 'sem motivo') + '</span>'); }).join('') : '<p class="vazio">Nenhum lead perdido.</p>') + '</div>'
+      : '<div class="kanban">' + cols.map(function (e) {
+          var ls = lista.filter(function (l) { return l.etapa === e.id; });
+          var soma = ls.reduce(function (s, l) { return s + (+l.valor || 0); }, 0);
+          return '<div class="col" data-col="' + e.id + '"><div class="col-cab"><div><b>' + esc(e.nome) + '</b>' + (soma ? '<span class="soma">' + brl(soma) + '</span>' : '') + '</div><span>' + ls.length + '</span></div>' +
+            '<div class="col-prazo">⏱ ' + esc(e.prazo) + '</div>' +
+            ls.map(function (l) {
+              var pg = progresso(l);
+              return '<div class="cartao" draggable="true" data-abrir="' + l.id + '" data-id="' + l.id + '"><div class="nm">' + esc(l.nome) + '</div><div class="emp">' + esc(l.empresa || '—') + '</div>' +
+                '<div class="rod">' + (l.valor ? '<span class="pill verde">' + brl(l.valor) + '</span>' : '') + (l.proxima_data ? '<span class="pill ' + (atrasado(l) ? 'verm' : '') + '">' + fmtData(l.proxima_data) + '</span>' : '<span class="pill amar">sem ação</span>') + '<span class="pill">' + esc(ORIGENS[l.origem] || l.origem || '') + '</span></div>' +
+                '<div class="barra" title="Checklist da etapa: ' + pg + '%"><i style="width:' + pg + '%"></i></div></div>';
+            }).join('') + '</div>';
+        }).join('') + '</div>');
+  ligarArrastar();
+}
+
+function ligarArrastar() {
+  var arrastando = null;
+  document.querySelectorAll('.cartao').forEach(function (c) {
+    c.addEventListener('dragstart', function () { arrastando = c.dataset.id; c.classList.add('arrastando'); });
+    c.addEventListener('dragend', function () { c.classList.remove('arrastando'); });
+  });
+  document.querySelectorAll('.col').forEach(function (col) {
+    col.addEventListener('dragover', function (e) { e.preventDefault(); col.classList.add('alvo'); });
+    col.addEventListener('dragleave', function () { col.classList.remove('alvo'); });
+    col.addEventListener('drop', function (e) {
+      e.preventDefault(); col.classList.remove('alvo');
+      var l = LEADS.find(function (x) { return String(x.id) === String(arrastando); });
+      if (l && l.etapa !== col.dataset.col) moverEtapa(l, col.dataset.col);
+    });
+  });
+}
+
+function moverEtapa(l, nova, motivo) {
+  var antes = (ETAPA[l.etapa] || {}).nome || l.etapa;
+  l.etapa = nova;
+  var e = ETAPA[nova];
+  if (nova === 'perdido') { l.motivo_perda = motivo || l.motivo_perda || 'Outro'; l.proxima_acao = null; l.proxima_data = null; }
+  else if (e && e.checklist) { l.proxima_acao = e.checklist[0]; var h = new Date(Date.now() + Math.max(e.horas, 24) * 36e5); l.proxima_data = e.horas < 24 ? hoje() : h.toISOString().slice(0, 10); }
+  historico(l, 'etapa', antes + ' → ' + (e ? e.nome : nova) + (motivo ? ' (' + motivo + ')' : ''));
+  store.salvar(l).then(function () { toast('Movido para ' + (e ? e.nome : nova)); }).catch(erroSalvar);
+  render();
+}
+function erroSalvar(e) { console.error(e); toast('Não consegui salvar. Verifique a internet.'); }
+
+function vProcesso() {
+  var e = ETAPA[PASSO_SEL] || ETAPAS[0];
+  var faixa = function (g, titulo) {
+    return '<div class="trilha-grupo">' + titulo + '</div><div class="passos">' + ETAPAS.filter(function (x) { return x.grupo === g; }).map(function (x, i) {
+      var n = LEADS.filter(function (l) { return l.etapa === x.id; }).length;
+      return '<button class="passo ' + (g === 'entrega' ? 'entrega ' : '') + (x.id === e.id ? 'on' : '') + '" data-passo="' + x.id + '"><span class="bola">' + (i + 1) + '</span><span class="t">' + esc(x.nome) + '</span><span class="p">' + esc(x.prazo) + '</span>' + (n ? '<span class="pill q">' + n + ' agora</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  };
+  $('#vista').innerHTML =
+    '<div class="cab"><div><h1>O processo, <em>do primeiro oi ao depoimento.</em></h1><p>Toque numa etapa para ver o objetivo, o prazo, o checklist e os roteiros de mensagem.</p></div></div>' +
+    '<div class="card trilha">' + faixa('comercial', 'Comercial · da procura ao contrato') + faixa('entrega', 'Projeto · os 3 passos prometidos no site') + '</div>' +
+    '<div class="grade g2" style="margin-top:14px">' +
+      '<div class="card detalhe"><span class="pill ' + (e.grupo === 'entrega' ? 'ouro' : 'azul') + '">' + (e.grupo === 'entrega' ? 'Projeto' : 'Comercial') + '</span>' +
+        '<h2 style="margin-top:8px">' + esc(e.nome) + '</h2><div class="meta"><span class="pill">⏱ ' + esc(e.prazo) + '</span></div>' +
+        '<p style="margin:0;font-size:15px">' + esc(e.objetivo) + '</p>' +
+        '<div class="bloco"><b>Checklist</b><ul>' + e.checklist.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="saida">✔ Avança quando: ' + esc(e.saida) + '</div></div>' +
+      '<div class="card"><div class="bloco" style="margin-top:0"><b>Roteiros de mensagem</b>' + e.scripts.map(function (s) {
+        return '<div class="script"><b>' + esc(s.t) + '</b><pre>' + esc(s.x) + '</pre><div class="acs"><button class="bt sm" data-copiar="' + esc(s.x) + '">Copiar</button></div></div>';
+      }).join('') + '</div>' +
+      '<div class="bloco"><b>Ferramentas desta etapa</b><ul>' + ferramentas(e.id).map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul></div></div>' +
+    '</div>';
+}
+function ferramentas(id) {
+  var m = {
+    novo: ['Mensagem automática do site com o diagnóstico', 'Aviso no seu WhatsApp a cada lead novo', 'Esta Central: aba Hoje'],
+    contato: ['Link da agenda do site', 'Roteiros de retomada (D+1, D+3, D+5)'],
+    agendado: ['Google Agenda com o evento criado pela agenda do site', 'Teste de cliente oculto'],
+    diagnostico: ['Calculadora do site para mostrar o dinheiro na mesa', 'Modelo de proposta'],
+    proposta: ['Proposta interativa', 'Caso AmorSaúde Natal como prova'],
+    negociacao: ['Contrato da Advocacia Ribeiro'],
+    ganho: ['Nota fiscal pela Bernardo Consultoria', 'Convite do kickoff'],
+    onboarding: ['Grupo do projeto no WhatsApp', 'Planilha de coleta de números'],
+    raiox: ['Mapa do caminho do cliente', 'Relatório de diagnóstico'],
+    implantacao: ['Sistema de vendas sob medida', 'IA de atendimento e propostas', 'Painel de resultados'],
+    acompanhamento: ['Painel de resultados', 'Reunião semanal de 30 min'],
+    concluido: ['Relatório antes x depois', 'Página de casos do site']
+  };
+  return m[id] || [];
+}
+
+function vNumeros() {
+  var trinta = new Date(Date.now() - 30 * 864e5).toISOString();
+  var rec = LEADS.filter(function (l) { return l.criado_em >= trinta; });
+  var porOrigem = {}; rec.forEach(function (l) { var o = ORIGENS[l.origem] || l.origem || 'Outro'; porOrigem[o] = (porOrigem[o] || 0) + 1; });
+  var ordemCom = ['novo', 'contato', 'agendado', 'diagnostico', 'proposta', 'negociacao', 'ganho'];
+  var idx = function (l) { var e = ETAPA[l.etapa]; if (!e || l.etapa === 'perdido') return -1; return e.grupo === 'entrega' ? 99 : ordemCom.indexOf(l.etapa); };
+  var chegaram = ordemCom.map(function (id, i) { return { nome: ETAPA[id].nome, n: LEADS.filter(function (l) { return idx(l) >= i || (l.etapa === 'perdido' && i === 0); }).length }; });
+  var abertoValor = LEADS.filter(function (l) { return l.etapa === 'proposta' || l.etapa === 'negociacao'; }).reduce(function (s, l) { return s + (+l.valor || 0); }, 0);
+  var fechado = LEADS.filter(function (l) { return idx(l) >= ordemCom.indexOf('ganho'); });
+  var receita = fechado.reduce(function (s, l) { return s + (+l.valor || 0); }, 0);
+  var total = LEADS.length || 1;
+  var perdas = {}; LEADS.filter(function (l) { return l.etapa === 'perdido'; }).forEach(function (l) { var m = l.motivo_perda || 'Outro'; perdas[m] = (perdas[m] || 0) + 1; });
+  var barras = function (obj) { var max = Math.max.apply(null, Object.values(obj).concat([1])); return '<div class="barras">' + Object.keys(obj).map(function (k) { return '<div><span>' + esc(k) + '</span><i style="width:' + Math.round(obj[k] / max * 100) + '%"></i><b>' + obj[k] + '</b></div>'; }).join('') + '</div>'; };
+  var maxF = chegaram[0].n || 1;
+
+  $('#vista').innerHTML =
+    '<div class="cab"><div><h1>Os seus <em>números.</em></h1><p>O mesmo método que você vende, aplicado na sua empresa.</p></div></div>' +
+    '<div class="grade g4">' +
+      '<div class="card kpi"><small>Leads em 30 dias</small><b>' + rec.length + '</b><span>' + LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + ' esperando resposta</span></div>' +
+      '<div class="card kpi"><small>Viraram cliente</small><b>' + Math.round(fechado.length / total * 100) + '%</b><span>' + fechado.length + ' de ' + LEADS.length + ' leads</span></div>' +
+      '<div class="card kpi"><small>Propostas em aberto</small><b>' + brl(abertoValor) + '</b><span>em proposta e negociação</span></div>' +
+      '<div class="card kpi"><small>Contratos fechados</small><b>' + brl(receita) + '</b><span>' + fechado.length + ' projeto(s)</span></div>' +
+    '</div>' +
+    '<div class="grade g3" style="margin-top:14px">' +
+      '<div class="card"><div class="lista-tit">Funil comercial</div><div class="barras">' + chegaram.map(function (c) { return '<div><span>' + esc(c.nome) + '</span><i style="width:' + Math.round(c.n / maxF * 100) + '%;background:var(--navy)"></i><b>' + c.n + '</b></div>'; }).join('') + '</div></div>' +
+      '<div class="card"><div class="lista-tit">De onde vêm os leads (30 dias)</div>' + (rec.length ? barras(porOrigem) : '<p class="vazio">Sem leads no período.</p>') + '</div>' +
+      '<div class="card"><div class="lista-tit">Por que não fecharam</div>' + (Object.keys(perdas).length ? barras(perdas) : '<p class="vazio">Nenhuma perda registrada.</p>') + '</div>' +
+    '</div>';
+}
+
+/* =====================================================================
+   GAVETA DO LEAD
+   ===================================================================== */
+var ATUAL = null, timerSalvar = null;
+function abrirLead(id) {
+  var l = LEADS.find(function (x) { return String(x.id) === String(id); });
+  if (!l) return;
+  ATUAL = l;
+  var e = ETAPA[l.etapa] || ETAPAS[0];
+  var lista = (l.checklist || {})[l.etapa] || [];
+  var idx = e.i != null ? e.i : -1;
+  var opcoes = ETAPAS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === l.etapa ? ' selected' : '') + '>' + (x.grupo === 'entrega' ? 'Projeto · ' : '') + esc(x.nome) + '</option>'; }).join('') + '<option value="perdido"' + (l.etapa === 'perdido' ? ' selected' : '') + '>Perdido</option>';
+  var prox = ETAPAS[idx + 1];
+  var dadosHtml = renderDados(l.dados || {});
+
+  $('#camada').innerHTML =
+    '<div class="fundo" data-fechar></div><aside class="gaveta" role="dialog" aria-label="Lead">' +
+    '<div class="g-topo"><button class="fechar" data-fechar aria-label="Fechar">×</button>' +
+      '<h2>' + esc(l.nome) + '</h2><div class="sub">' + esc(l.empresa || 'Empresa não informada') + ' · ' + esc(ORIGENS[l.origem] || l.origem || '') + ' · desde ' + fmtData(l.criado_em) + '</div>' +
+      '<div class="etapas-mini">' + ETAPAS.map(function (x) { return '<i class="' + (idx >= x.i ? 'on' : '') + '" title="' + esc(x.nome) + '"></i>'; }).join('') + '</div>' +
+      '<div class="acs"><a class="bt wa sm" href="' + linkWa(l) + '" target="_blank" rel="noopener">WhatsApp ' + fmtTel(l.whatsapp) + '</a>' +
+      (prox && l.etapa !== 'perdido' ? '<button class="bt pri sm" data-avancar="' + prox.id + '">Avançar para: ' + esc(prox.nome) + ' →</button>' : '') +
+      (l.etapa !== 'perdido' ? '<button class="bt fantasma sm" data-perder>Marcar como perdido</button>' : '') + '</div>' +
+    '</div>' +
+    '<div class="g-corpo">' +
+      (l.etapa === 'perdido'
+        ? '<div class="card"><b>Perdido:</b> ' + esc(l.motivo_perda || '') + '<div style="margin-top:10px"><button class="bt sm" data-avancar="contato">Reabrir negociação</button></div></div>'
+        : '<div class="card"><div class="lista-tit">' + esc(e.nome) + ' <span class="pill">⏱ ' + esc(e.prazo) + '</span></div><p style="margin:0 0 8px;color:var(--suave)">' + esc(e.objetivo) + '</p>' +
+          e.checklist.map(function (c, i) { return '<label class="check ' + (lista[i] ? 'feito' : '') + '"><input type="checkbox" data-ck="' + i + '"' + (lista[i] ? ' checked' : '') + '><span>' + esc(c) + '</span></label>'; }).join('') +
+          '<div class="saida">✔ Avança quando: ' + esc(e.saida) + '</div></div>' +
+          '<div class="card"><div class="lista-tit">Roteiros prontos para ' + esc(String(l.nome).split(' ')[0]) + '</div>' + e.scripts.map(function (s) {
+            var t = preencher(s.x, l);
+            return '<div class="script"><b>' + esc(s.t) + '</b><pre>' + esc(t) + '</pre><div class="acs"><a class="bt wa sm" href="' + linkWa(l, t) + '" target="_blank" rel="noopener" data-registrar="' + esc(s.t) + '">Abrir no WhatsApp</a><button class="bt sm" data-copiar="' + esc(t) + '">Copiar</button></div></div>';
+          }).join('') + '</div>') +
+      '<div class="card"><div class="lista-tit">Dados <span class="salvo" id="salvo"></span></div><div class="campos">' +
+        campo('nome', 'Nome', l.nome) + campo('empresa', 'Empresa', l.empresa) +
+        campo('whatsapp', 'WhatsApp (55+DDD+número)', l.whatsapp) + campo('valor', 'Valor (R$)', l.valor, 'number') +
+        campo('proxima_acao', 'Próxima ação', l.proxima_acao) + campo('proxima_data', 'Data', l.proxima_data, 'date') +
+        '<div class="campo"><label>Etapa</label><select data-campo="etapa">' + opcoes + '</select></div>' +
+        '<div class="campo"><label>Origem</label><select data-campo="origem">' + Object.keys(ORIGENS).map(function (k) { return '<option value="' + k + '"' + (k === l.origem ? ' selected' : '') + '>' + ORIGENS[k] + '</option>'; }).join('') + '</select></div>' +
+      '</div></div>' +
+      (dadosHtml ? '<div class="card"><div class="lista-tit">O que a pessoa respondeu no site</div>' + dadosHtml + (l.whatsapp_erro ? '<p class="erro" style="margin-top:8px">Envio automático: ' + esc(l.whatsapp_erro) + '</p>' : '') + '</div>' : '') +
+      '<div class="card"><div class="lista-tit">Histórico</div><div class="campo" style="margin-bottom:10px"><textarea id="nota" rows="2" placeholder="Anotar algo da conversa..."></textarea><button class="bt sm" id="bt-nota" style="justify-self:start">Salvar anotação</button></div>' +
+        '<div class="hist">' + (l.historico || []).slice().reverse().map(function (h) { return '<div>' + esc(h.texto) + '<small>' + new Date(h.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(h.tipo) + '</small></div>'; }).join('') + '</div></div>' +
+    '</div></aside>';
+}
+function campo(k, rot, v, tipo) { return '<div class="campo"><label>' + rot + '</label><input data-campo="' + k + '" type="' + (tipo || 'text') + '" value="' + esc(v == null ? '' : v) + '"></div>'; }
+function renderDados(d) {
+  var r = [];
+  if (d.pontuacao != null) r.push(['Pontuação', d.pontuacao + '/9 · ' + (d.nivel || '')]);
+  if (d.pendentes && d.pendentes.length) r.push(['Não tem ainda', d.pendentes.join(', ')]);
+  if (d.leads_mes != null) { r.push(['Interessados/mês', d.leads_mes]); r.push(['Venda média', brl(d.ticket_medio)]); r.push(['Fechamento', d.conversao_atual + '% → ' + d.conversao_meta + '%']); r.push(['Na mesa por ano', brl(d.receita_mesa_ano)]); }
+  if (d.codigo) r.push(['Código do pedido', d.codigo]);
+  if (d.optout) r.push(['WhatsApp oficial', 'Pediu para sair (não enviar mais)']);
+  if (d.desafio) r.push(['Desafio', d.desafio]);
+  if (d.horario) r.push(['Horário', d.horario]);
+  return r.length ? '<div class="dados">' + r.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' : '';
+}
+function fecharGaveta() { $('#camada').innerHTML = ''; ATUAL = null; render(); }
+function salvarAtual(msg) {
+  clearTimeout(timerSalvar);
+  timerSalvar = setTimeout(function () {
+    store.salvar(ATUAL).then(function () { var s = $('#salvo'); if (s) { s.textContent = msg || 'salvo ✓'; setTimeout(function () { if (s) s.textContent = ''; }, 1500); } }).catch(erroSalvar);
+  }, 400);
+}
+
+/* =====================================================================
+   NOVO LEAD
+   ===================================================================== */
+function modalNovo() {
+  $('#camada').innerHTML = '<div class="modal"><form class="card" id="form-novo"><h2>Novo lead</h2>' +
+    '<div class="campo"><label>Nome *</label><input name="nome" required></div>' +
+    '<div class="campo"><label>WhatsApp com DDD *</label><input name="whatsapp" required placeholder="(84) 99999-9999"></div>' +
+    '<div class="campo"><label>Empresa</label><input name="empresa"></div>' +
+    '<div class="campo"><label>Origem</label><select name="origem">' + Object.keys(ORIGENS).filter(function (k) { return k.indexOf('site_') !== 0; }).map(function (k) { return '<option value="' + k + '">' + ORIGENS[k] + '</option>'; }).join('') + '</select></div>' +
+    '<p class="erro" id="n-erro"></p><div style="display:flex;gap:8px"><button class="bt nav" type="submit">Criar</button><button class="bt" type="button" data-fechar>Cancelar</button></div></form></div>';
+  $('#form-novo').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = new FormData(ev.target), w = String(f.get('whatsapp')).replace(/\D/g, '');
+    if (w.length === 10 || w.length === 11) w = '55' + w;
+    if (!/^55\d{10,11}$/.test(w)) { $('#n-erro').textContent = 'WhatsApp inválido. Use DDD + número.'; return; }
+    var l = { nome: String(f.get('nome')).trim(), whatsapp: w, empresa: String(f.get('empresa')).trim() || null, origem: f.get('origem'), etapa: 'novo', proxima_acao: 'Responder em até 15 min', proxima_data: hoje(), checklist: {}, dados: {}, historico: [{ em: new Date().toISOString(), tipo: 'manual', texto: 'Lead criado na Central' }] };
+    store.criar(l).then(function (novo) { $('#camada').innerHTML = ''; render(); abrirLead(novo.id); }).catch(function (e) { $('#n-erro').textContent = 'Erro ao salvar: ' + (e.message || e); });
+  });
+}
+
+/* =====================================================================
+   EVENTOS
+   ===================================================================== */
+document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  if (t.closest('[data-parar]')) return;
+  var c;
+  if ((c = t.closest('#abas button'))) { VISTA = c.dataset.v; render(); return; }
+  if ((c = t.closest('[data-g]'))) { GRUPO = c.dataset.g; render(); return; }
+  if ((c = t.closest('[data-passo]'))) { PASSO_SEL = c.dataset.passo; render(); return; }
+  if ((c = t.closest('[data-copiar]'))) { navigator.clipboard && navigator.clipboard.writeText(c.dataset.copiar); toast('Copiado'); return; }
+  if (t.closest('[data-fechar]')) { fecharGaveta(); return; }
+  if ((c = t.closest('[data-avancar]'))) { moverEtapa(ATUAL, c.dataset.avancar); abrirLead(ATUAL.id); return; }
+  if (t.closest('[data-perder]')) {
+    var m = prompt('Motivo da perda:\n' + MOTIVOS_PERDA.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n') + '\n\nDigite o número ou escreva o motivo.');
+    if (m == null) return;
+    var mot = MOTIVOS_PERDA[parseInt(m, 10) - 1] || m || 'Outro';
+    moverEtapa(ATUAL, 'perdido', mot); abrirLead(ATUAL.id); return;
+  }
+  if ((c = t.closest('[data-registrar]'))) { historico(ATUAL, 'whatsapp', 'Enviou: ' + c.dataset.registrar); salvarAtual('registrado ✓'); return; }
+  if (t.id === 'bt-nota') { var n = $('#nota').value.trim(); if (!n) return; historico(ATUAL, 'nota', n); store.salvar(ATUAL).catch(erroSalvar); abrirLead(ATUAL.id); return; }
+  if ((c = t.closest('[data-abrir]'))) { abrirLead(c.dataset.abrir); return; }
+  if (t.id === 'bt-novo') { modalNovo(); return; }
+  if (t.id === 'bt-atualizar') { store.carregar().then(function () { render(); toast('Atualizado'); }); return; }
+  if (t.id === 'bt-sair') { if (MODO === 'supabase' && sb) sb.auth.signOut(); LS.del('central_modo'); location.reload(); return; }
+});
+document.addEventListener('change', function (ev) {
+  var t = ev.target;
+  if (!ATUAL) return;
+  if (t.dataset.ck != null) {
+    ATUAL.checklist = ATUAL.checklist || {};
+    var e = ETAPA[ATUAL.etapa], arr = (ATUAL.checklist[ATUAL.etapa] || []).slice();
+    arr[+t.dataset.ck] = t.checked;
+    ATUAL.checklist[ATUAL.etapa] = arr;
+    t.closest('.check').classList.toggle('feito', t.checked);
+    var prox = e.checklist.findIndex(function (_, i) { return !arr[i]; });
+    if (prox >= 0) { ATUAL.proxima_acao = e.checklist[prox]; var pa = document.querySelector('[data-campo="proxima_acao"]'); if (pa) pa.value = ATUAL.proxima_acao; }
+    if (prox < 0) toast('Checklist completo. Hora de avançar!');
+    salvarAtual();
+    return;
+  }
+  if (t.dataset.campo === 'etapa') { if (t.value === 'perdido') { document.querySelector('[data-perder]').click(); return; } moverEtapa(ATUAL, t.value); abrirLead(ATUAL.id); return; }
+});
+document.addEventListener('input', function (ev) {
+  var t = ev.target;
+  if (t.id === 'busca') { BUSCA = t.value; var pos = t.selectionStart; vFunil(); var b = $('#busca'); b.focus(); b.setSelectionRange(pos, pos); return; }
+  if (ATUAL && t.dataset.campo && t.dataset.campo !== 'etapa' && t.dataset.campo !== 'origem') {
+    var v = t.value;
+    if (t.dataset.campo === 'valor') v = v === '' ? null : +v;
+    if (t.dataset.campo === 'proxima_data') v = v || null;
+    ATUAL[t.dataset.campo] = v;
+    salvarAtual();
+  }
+});
+document.addEventListener('change', function (ev) { if (ATUAL && ev.target.dataset.campo === 'origem') { ATUAL.origem = ev.target.value; salvarAtual(); } });
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('#camada').innerHTML) fecharGaveta(); });
+
+/* =====================================================================
+   INÍCIO
+   ===================================================================== */
+function entrarApp() {
+  $('#tela-login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#selo-demo').classList.toggle('hidden', MODO !== 'demo');
+  store.carregar().then(render).catch(function (e) {
+    $('#vista').innerHTML = '<div class="card"><b>Não consegui carregar os leads.</b><p class="erro">' + esc(e.message || e) + '</p><p>Confira se rodou o <code>leads.sql</code> e se o seu e-mail está na tabela <code>equipe</code>.</p></div>';
+  });
+  setInterval(function () { if (!ATUAL && document.visibilityState === 'visible') store.carregar().then(render); }, 60000);
+}
+function mostrarLogin() { $('#tela-login').classList.remove('hidden'); }
+
+$('#bt-demo').addEventListener('click', function () { MODO = 'demo'; LS.set('central_modo', 'demo'); entrarApp(); });
+$('#form-login').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  if (!sb) { $('#l-erro').textContent = 'Sem conexão com o banco. Use o modo demonstração ou verifique a internet.'; return; }
+  sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-senha').value }).then(function (r) {
+    if (r.error) { $('#l-erro').textContent = 'E-mail ou senha incorretos.'; return; }
+    MODO = 'supabase'; LS.del('central_modo'); entrarApp();
+  });
+});
+
+(function iniciar() {
+  try { if (window.supabase) sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey); } catch (e) { sb = null; }
+  if (LS.get('central_modo') === 'demo') { MODO = 'demo'; entrarApp(); return; }
+  if (!sb) { mostrarLogin(); return; }
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) { MODO = 'supabase'; entrarApp(); } else mostrarLogin(); }).catch(mostrarLogin);
+})();
+</script>
+</body>
+</html>
