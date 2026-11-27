@@ -700,11 +700,18 @@ document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && 
 /* =====================================================================
    INÍCIO
    ===================================================================== */
+var EMAIL_LOGADO = '';
 function entrarApp() {
   $('#tela-login').classList.add('hidden');
   $('#app').classList.remove('hidden');
   $('#selo-demo').classList.toggle('hidden', MODO !== 'demo');
-  store.carregar().then(render).catch(function (e) {
+  var antes = (MODO === 'supabase' && sb) ? sb.auth.getUser().then(function (r) { EMAIL_LOGADO = (r.data && r.data.user && r.data.user.email) || ''; var s = $('#selo-demo'); s.textContent = EMAIL_LOGADO; s.classList.remove('hidden'); s.style.background = 'rgba(237,241,242,.1)'; s.style.color = 'var(--gelo)'; }) : Promise.resolve();
+  antes.then(function () { return store.carregar(); }).then(function () {
+    render();
+    if (MODO === 'supabase' && !LEADS.length) {
+      $('#vista').insertAdjacentHTML('afterbegin', '<div class="card" style="margin-bottom:14px;border-color:var(--amar)"><b>Nenhum lead visível para ' + esc(EMAIL_LOGADO) + '.</b><p style="margin:6px 0 0;color:var(--suave)">Se já chegaram leads pelo site, este e-mail não está liberado na tabela <code>equipe</code>. Rode o arquivo <code>correcao-acesso-central.sql</code> no Supabase e clique em ↻.</p></div>');
+    }
+  }).catch(function (e) {
     $('#vista').innerHTML = '<div class="card"><b>Não consegui carregar os leads.</b><p class="erro">' + esc(e.message || e) + '</p><p>Confira se rodou o <code>leads.sql</code> e se o seu e-mail está na tabela <code>equipe</code>.</p></div>';
   });
   setInterval(function () { if (!ATUAL && document.visibilityState === 'visible') store.carregar().then(render); }, 60000);
