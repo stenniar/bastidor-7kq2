@@ -164,6 +164,24 @@ input.busca { width: 220px; }
 .barras div { display: grid; grid-template-columns: 140px 1fr 44px; gap: 10px; align-items: center; font-size: 13px; }
 .barras i { display: block; height: 10px; border-radius: 6px; background: var(--azul); min-width: 2px; }
 .barras b { text-align: right; }
+
+/* ---------- Base privada ---------- */
+.b-filtros { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1100px) { .b-filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .b-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.b-filtros .campo select, .b-filtros .campo input { padding: 7px 9px; font-size: 13px; }
+.b-filtros .campo label { font-size: 11px; }
+.b-pre { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 2px; }
+.b-pre button.on { background: var(--navy); border-color: var(--navy); color: var(--gelo); }
+.b-tab { width: 100%; border-collapse: collapse; font-size: 13px; }
+.b-tab th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); padding: 6px 8px; border-bottom: 1px solid var(--ln2); white-space: nowrap; }
+.b-tab td { padding: 8px; border-bottom: 1px solid var(--ln); vertical-align: middle; }
+.b-tab tr[data-babrir] { cursor: pointer; }
+.b-tab tr[data-babrir]:hover td { background: rgba(47,111,159,.05); }
+.b-tab .nc td { opacity: .45; }
+.b-rol { overflow-x: auto; }
+.b-pag { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; font-size: 13px; color: var(--suave); }
+.nota-lgpd { font-size: 12.5px; color: var(--suave); border-left: 3px solid var(--amar); padding: 6px 10px; background: rgba(183,121,31,.06); border-radius: 0 8px 8px 0; }
 </style>
 </head>
 <body>
@@ -191,6 +209,7 @@ input.busca { width: 220px; }
       <button data-v="funil">Funil</button>
       <button data-v="processo">Processo</button>
       <button data-v="numeros">Números</button>
+      <button data-v="base">Base</button>
     </nav>
     <div class="dir">
       <span class="modo hidden" id="selo-demo">Modo demonstração</span>
@@ -393,7 +412,7 @@ function render() {
   var urg = LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + LEADS.filter(atrasado).length;
   var bHoje = $('#abas [data-v="hoje"]');
   bHoje.innerHTML = 'Hoje' + (urg ? '<span class="badge">' + urg + '</span>' : '');
-  ({ hoje: vHoje, funil: vFunil, processo: vProcesso, numeros: vNumeros })[VISTA]();
+  ({ hoje: vHoje, funil: vFunil, processo: vProcesso, numeros: vNumeros, base: vBase })[VISTA]();
 }
 
 function linhaLead(l, extra) {
@@ -714,7 +733,7 @@ function entrarApp() {
   }).catch(function (e) {
     $('#vista').innerHTML = '<div class="card"><b>Não consegui carregar os leads.</b><p class="erro">' + esc(e.message || e) + '</p><p>Confira se rodou o <code>leads.sql</code> e se o seu e-mail está na tabela <code>equipe</code>.</p></div>';
   });
-  setInterval(function () { if (!ATUAL && document.visibilityState === 'visible') store.carregar().then(render); }, 60000);
+  setInterval(function () { if (!ATUAL && VISTA !== 'base' && document.visibilityState === 'visible') store.carregar().then(render); }, 60000);
 }
 function mostrarLogin() { $('#tela-login').classList.remove('hidden'); }
 
@@ -735,5 +754,6 @@ $('#form-login').addEventListener('submit', function (ev) {
   sb.auth.getSession().then(function (r) { if (r.data && r.data.session) { MODO = 'supabase'; entrarApp(); } else mostrarLogin(); }).catch(mostrarLogin);
 })();
 </script>
+<script src="base.js"></script>
 </body>
 </html>

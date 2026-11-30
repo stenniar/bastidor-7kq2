@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Base · Danny Araújo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --navy: #122B34; --navy-2: #0C1F27; --azul: #2F6F9F; --azul-cl: #9CC3E0;
+  --ouro: #B08A57; --ouro-cl: #CDAA78; --creme: #F4EFE6; --gelo: #EDF1F2; --branco: #FAF7F2;
+  --tinta: #122B34; --suave: #5B6B71; --ln: rgba(18,43,52,.12); --ln2: rgba(18,43,52,.2);
+  --verde: #2E7D5B; --verm: #B3412E; --amar: #B7791F;
+  --r: 16px; --sans: "Plus Jakarta Sans", system-ui, sans-serif; --serif: "Playfair Display", Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--sans); background: var(--gelo); color: var(--tinta); font-size: 14.5px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--azul); }
+.hidden { display: none !important; }
+
+/* ---------- Topo ---------- */
+header.topo { position: sticky; top: 0; z-index: 20; background: var(--navy-2); color: var(--gelo); display: flex; align-items: center; gap: 18px; padding: 10px 20px; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+.marca em { font-family: var(--serif); color: var(--ouro-cl); font-weight: 400; }
+nav.abas { display: flex; gap: 4px; background: rgba(255,255,255,.06); border-radius: 999px; padding: 4px; }
+nav.abas button { border: 0; background: none; padding: 8px 14px; border-radius: 999px; color: rgba(237,241,242,.75); font-weight: 600; font-size: 13.5px; }
+nav.abas button.on { background: var(--creme); color: var(--navy); }
+nav.abas .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--verm); color: #fff; font-size: 11px; margin-left: 6px; padding: 0 5px; }
+.topo .dir { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.modo { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(205,170,120,.18); color: var(--ouro-cl); font-weight: 700; }
+.bt { border: 1px solid var(--ln2); background: #fff; border-radius: 10px; padding: 8px 13px; font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--tinta); }
+.bt:hover { border-color: var(--azul); }
+.bt.pri { background: var(--ouro); border-color: var(--ouro); color: var(--navy-2); }
+.bt.nav { background: var(--navy); border-color: var(--navy); color: var(--gelo); }
+.bt.wa { background: #1F8A5B; border-color: #1F8A5B; color: #fff; }
+.bt.sm { padding: 5px 9px; font-size: 12.5px; border-radius: 8px; }
+.bt.fantasma { background: transparent; border-color: rgba(237,241,242,.3); color: var(--gelo); }
+main { padding: 20px; max-width: 1500px; margin: 0 auto; }
+h1, h2, h3 { margin: 0; letter-spacing: -.015em; }
+h1 em, h2 em { font-family: var(--serif); font-weight: 400; color: var(--azul); }
+.cab { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.cab p { margin: 4px 0 0; color: var(--suave); }
+
+/* ---------- Cartões ---------- */
+.card { background: var(--branco); border: 1px solid var(--ln); border-radius: var(--r); padding: 16px; }
+.grade { display: grid; gap: 14px; }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 980px) { .g3, .g4, .g2 { grid-template-columns: minmax(0, 1fr); } }
+.kpi small { color: var(--suave); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.kpi b { display: block; font-size: 30px; letter-spacing: -.03em; margin-top: 4px; }
+.kpi span { color: var(--suave); font-size: 13px; }
+.lista-tit { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 700; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(18,43,52,.07); color: var(--navy); white-space: nowrap; }
+.pill.verm { background: rgba(179,65,46,.12); color: var(--verm); }
+.pill.amar { background: rgba(183,121,31,.14); color: var(--amar); }
+.pill.verde { background: rgba(46,125,91,.12); color: var(--verde); }
+.pill.azul { background: rgba(47,111,159,.12); color: var(--azul); }
+.pill.ouro { background: rgba(176,138,87,.16); color: #7E5F33; }
+.vazio { color: var(--suave); font-size: 13.5px; padding: 10px 0; }
+
+/* Linha de lead (listas) */
+.linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid var(--ln); cursor: pointer; }
+.linha:first-of-type { border-top: 0; }
+.linha:hover .nm { color: var(--azul); }
+.linha .nm { font-weight: 700; }
+.linha .sub { color: var(--suave); font-size: 12.5px; margin-top: 2px; }
+.linha .acs { display: flex; gap: 6px; align-items: center; }
+
+/* ---------- Funil (kanban) ---------- */
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; background: #fff; border: 1px solid var(--ln2); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font-weight: 600; font-size: 13px; color: var(--suave); }
+.seg button.on { background: var(--navy); color: var(--gelo); }
+input.busca, .campo input, .campo select, .campo textarea { width: 100%; border: 1px solid var(--ln2); border-radius: 10px; padding: 9px 11px; background: #fff; }
+input.busca { width: 220px; }
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 10px; align-items: start; }
+.col { background: rgba(18,43,52,.045); border-radius: var(--r); padding: 10px; min-height: 200px; }
+.col.alvo { outline: 2px dashed var(--azul); outline-offset: -4px; background: rgba(47,111,159,.07); }
+.col-cab { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 10px; }
+.col-cab b { font-size: 13.5px; }
+.col-cab span { color: var(--suave); font-size: 12px; }
+.col-cab .soma { display: block; color: var(--verde); font-weight: 700; font-size: 11.5px; }
+.col-prazo { font-size: 11.5px; color: var(--suave); padding: 0 4px 8px; }
+.cartao { background: #fff; border: 1px solid var(--ln); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; cursor: grab; box-shadow: 0 1px 2px rgba(18,43,52,.05); }
+.cartao:hover { border-color: var(--azul); }
+.cartao.arrastando { opacity: .45; }
+.cartao .nm { font-weight: 700; font-size: 14px; }
+.cartao .emp { color: var(--suave); font-size: 12.5px; }
+.cartao .rod { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.cartao .barra { height: 4px; border-radius: 4px; background: var(--ln); margin-top: 9px; overflow: hidden; }
+.cartao .barra i { display: block; height: 100%; background: var(--ouro); }
+
+/* ---------- Processo ---------- */
+.trilha { display: grid; gap: 10px; }
+.trilha-grupo { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); margin: 6px 0 2px; }
+.passos { display: flex; gap: 0; overflow-x: auto; padding: 4px 2px 8px; align-items: flex-start; }
+.passo { flex: 1 0 140px; position: relative; border: 0; background: none; text-align: left; padding: 0 10px 0 0; }
+.passo .bola { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--ln2); font-weight: 800; position: relative; z-index: 1; }
+.passo::before { content: ""; position: absolute; top: 16px; left: 34px; right: 0; height: 2px; background: var(--ln2); }
+.passo:last-child::before { display: none; }
+.passo .t { display: block; font-weight: 700; margin-top: 8px; font-size: 13.5px; }
+.passo .p { display: block; color: var(--suave); font-size: 12px; margin-top: 2px; }
+.passo .q { display: inline-block; margin-top: 6px; }
+.passo.on .bola { background: var(--navy); border-color: var(--navy); color: var(--creme); }
+.passo.on .t { color: var(--azul); }
+.passo.entrega .bola { border-color: var(--ouro); }
+.passo.entrega.on .bola { background: var(--ouro); border-color: var(--ouro); color: var(--navy); }
+.detalhe h2 { font-size: 22px; }
+.detalhe .meta { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.bloco { margin-top: 16px; }
+.bloco > b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--suave); margin-bottom: 8px; }
+.bloco ul { margin: 0; padding-left: 18px; line-height: 1.7; }
+.script { border: 1px solid var(--ln); border-radius: 12px; padding: 11px 12px; background: #fff; margin-bottom: 8px; }
+.script b { font-size: 13px; }
+.script pre { white-space: pre-wrap; font: inherit; font-size: 13.5px; line-height: 1.55; margin: 6px 0 8px; color: var(--tinta); }
+.script .acs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- Gaveta (lead) ---------- */
+.fundo { position: fixed; inset: 0; background: rgba(9,23,30,.45); z-index: 40; }
+.gaveta { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100%); background: var(--gelo); z-index: 41; overflow-y: auto; box-shadow: -20px 0 50px rgba(9,23,30,.25); }
+.g-topo { position: sticky; top: 0; background: var(--navy); color: var(--gelo); padding: 16px 18px; z-index: 2; }
+.g-topo h2 { font-size: 20px; }
+.g-topo .sub { color: rgba(237,241,242,.7); font-size: 13px; margin-top: 3px; }
+.g-topo .acs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.g-topo .fechar { position: absolute; top: 12px; right: 12px; border: 0; background: rgba(255,255,255,.1); color: var(--gelo); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; }
+.g-corpo { padding: 16px 18px 40px; display: grid; gap: 14px; }
+.etapas-mini { display: flex; gap: 3px; margin-top: 12px; }
+.etapas-mini i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.16); }
+.etapas-mini i.on { background: var(--ouro-cl); }
+.campo { display: grid; gap: 5px; }
+.campo label { font-size: 12px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .campos { grid-template-columns: 1fr; } }
+.check { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--ln); cursor: pointer; }
+.check:first-of-type { border-top: 0; }
+.check input { width: 17px; height: 17px; accent-color: var(--verde); margin-top: 1px; }
+.check.feito span { color: var(--suave); text-decoration: line-through; }
+.saida { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(46,125,91,.08); color: var(--verde); font-size: 13px; font-weight: 600; }
+.hist { display: grid; gap: 8px; }
+.hist div { font-size: 13px; padding-left: 12px; border-left: 2px solid var(--ln2); }
+.hist small { display: block; color: var(--suave); font-size: 11.5px; }
+.dados { display: grid; gap: 6px; font-size: 13.5px; }
+.dados div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--ln); padding-bottom: 5px; }
+.dados div span:first-child { color: var(--suave); }
+.salvo { font-size: 12px; color: var(--verde); font-weight: 700; }
+
+/* ---------- Modal / login / toast ---------- */
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(9,23,30,.5); padding: 16px; }
+.modal .card { width: min(460px, 100%); display: grid; gap: 12px; }
+.login { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(170deg, var(--navy-2), var(--navy)); padding: 20px; }
+.login .card { width: min(400px, 100%); display: grid; gap: 12px; }
+.login h1 { font-size: 24px; }
+.erro { color: var(--verm); font-size: 13px; font-weight: 600; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: var(--gelo); padding: 10px 16px; border-radius: 999px; font-weight: 600; z-index: 60; font-size: 13.5px; }
+.barras { display: grid; gap: 8px; }
+.barras div { display: grid; grid-template-columns: 140px 1fr 44px; gap: 10px; align-items: center; font-size: 13px; }
+.barras i { display: block; height: 10px; border-radius: 6px; background: var(--azul); min-width: 2px; }
+.barras b { text-align: right; }
+
+/* ---------- Base privada ---------- */
+.b-filtros { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1100px) { .b-filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .b-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.b-filtros .campo select, .b-filtros .campo input { padding: 7px 9px; font-size: 13px; }
+.b-filtros .campo label { font-size: 11px; }
+.b-pre { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 2px; }
+.b-pre button.on { background: var(--navy); border-color: var(--navy); color: var(--gelo); }
+.b-tab { width: 100%; border-collapse: collapse; font-size: 13px; }
+.b-tab th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); padding: 6px 8px; border-bottom: 1px solid var(--ln2); white-space: nowrap; }
+.b-tab td { padding: 8px; border-bottom: 1px solid var(--ln); vertical-align: middle; }
+.b-tab tr[data-babrir] { cursor: pointer; }
+.b-tab tr[data-babrir]:hover td { background: rgba(47,111,159,.05); }
+.b-tab .nc td { opacity: .45; }
+.b-rol { overflow-x: auto; }
+.b-pag { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; font-size: 13px; color: var(--suave); }
+.nota-lgpd { font-size: 12.5px; color: var(--suave); border-left: 3px solid var(--amar); padding: 6px 10px; background: rgba(183,121,31,.06); border-radius: 0 8px 8px 0; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<section class="login hidden" id="tela-login">
+  <form class="card" id="form-login">
+    <div class="marca" style="color:var(--navy)">◐ <span>Base <em>Danny Araújo</em></span></div>
+    <h1>Entrar</h1>
+    <p style="margin:0;color:var(--suave)">Área restrita.</p>
+    <div class="campo"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
+    <div class="campo"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" required></div>
+    <p class="erro" id="l-erro"></p>
+    <button class="bt nav" type="submit">Entrar</button>
+  </form>
+</section>
+
+<!-- ===== APP ===== -->
+<div id="app" class="hidden">
+  <header class="topo">
+    <div class="marca">◐ <span>Base <em>Danny Araújo</em></span></div>
+    <div class="dir">
+      <span class="modo" id="selo-email" style="background:rgba(237,241,242,.1);color:var(--gelo)"></span>
+      <button class="bt fantasma sm" id="bt-sair">Sair</button>
+    </div>
+  </header>
+  <main id="vista"></main>
+</div>
+
+<div id="camada"></div>
+
+<script>
+var CONFIG = {
+  supabaseUrl: 'https://lebvoxferenmncuddkhs.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlYnZveGZlcmVubW5jdWRka2hzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MzE4MjUsImV4cCI6MjExMTIwNzgyNX0.YINEQ9ZfuLhFg7ikOYjgvUng7bRfkPbomq1TUWIYfag'
+};
+var sb = null, MODO = 'supabase', VISTA = 'base', EMAIL_LOGADO = '';
+var SAIR_APOS_MIN = 30;   // sai sozinha depois de 30 min sem uso
+
+function $(s, el) { return (el || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function hoje() { return new Date().toISOString().slice(0, 10); }
+function fmtTel(w) { w = String(w || ''); var n = w.slice(2); return n ? '(' + n.slice(0, 2) + ') ' + n.slice(2, n.length - 4) + '-' + n.slice(-4) : ''; }
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
+function erroSalvar(e) { console.error(e); toast('Não consegui salvar. Verifique a internet.'); }
+function fecharGaveta() { $('#camada').innerHTML = ''; }
+
+function sair() { if (sb) sb.auth.signOut(); BASE = null; location.reload(); }
+document.addEventListener('click', function (ev) {
+  if (ev.target.closest('[data-fechar]')) { fecharGaveta(); return; }
+  if (ev.target.id === 'bt-sair') { sair(); }
+});
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('#camada').innerHTML) fecharGaveta(); });
+
+var ultimoUso = Date.now();
+['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(function (e) { document.addEventListener(e, function () { ultimoUso = Date.now(); }, { passive: true }); });
+setInterval(function () { if (BASE && Date.now() - ultimoUso > SAIR_APOS_MIN * 6e4) sair(); }, 30000);
+
+function entrar() {
+  $('#tela-login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  sb.auth.getUser().then(function (r) { EMAIL_LOGADO = (r.data && r.data.user && r.data.user.email) || ''; $('#selo-email').textContent = EMAIL_LOGADO; vBase(); });
+}
+function mostrarLogin() { $('#tela-login').classList.remove('hidden'); }
+
+$('#form-login').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  if (!sb) { $('#l-erro').textContent = 'Sem conexão. Verifique a internet.'; return; }
+  sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-senha').value }).then(function (r) {
+    if (r.error) { $('#l-erro').textContent = 'E-mail ou senha incorretos.'; return; }
+    entrar();
+  });
+});
+
+(function iniciar() {
+  try { if (window.supabase) sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey); } catch (e) { sb = null; }
+  if (!sb) { mostrarLogin(); return; }
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) entrar(); else mostrarLogin(); }).catch(mostrarLogin);
+})();
+</script>
+<script src="base.js"></script>
+</body>
+</html>
