@@ -238,6 +238,15 @@ var CONFIG = {
    {nome} {empresa} {agenda} viram os dados do lead nos roteiros.
    ===================================================================== */
 var ETAPAS = [
+  { id: 'prospeccao', grupo: 'comercial', nome: 'Prospecção', prazo: '10 conexões por dia útil', horas: 24,
+    objetivo: 'Abrir conversa com decisores que ainda não conhecem você, pelo LinkedIn.',
+    checklist: ['Abrir o perfil e ver o que a empresa faz', 'Pedir conexão com a nota curta', 'Quando aceitar: mandar a mensagem de abertura', 'Se responder: pedir o WhatsApp ou mandar a agenda'],
+    scripts: [
+      { t: 'Nota do convite (até 300 caracteres)', x: 'Oi, {nome}! Sou a Danny, de Natal também. Ajudo empresas daqui a vender mais com o que já chega de procura. Vi o trabalho da {empresa} e quis me conectar.' },
+      { t: 'Abertura (depois que aceitar)', x: 'Obrigada por aceitar, {nome}! Uma curiosidade: hoje, quando alguém procura a {empresa}, quem responde e em quanto tempo? Pergunto porque é aí que costumo achar mais venda perdida.' },
+      { t: 'Convite para a conversa', x: '{nome}, se fizer sentido, te mostro em 45 min onde a {empresa} pode estar deixando venda na mesa. Sem custo. Escolha um horário aqui: {agenda}' }
+    ],
+    saida: 'A pessoa respondeu no LinkedIn ou passou o WhatsApp.' },
   { id: 'novo', grupo: 'comercial', nome: 'Novo lead', prazo: 'Responder em até 15 min', horas: 0.25,
     objetivo: 'Fazer o primeiro contato enquanto o interesse está quente.',
     checklist: ['Ler o diagnóstico ou a simulação que a pessoa fez no site', 'Mandar a mensagem de boas-vindas pelo WhatsApp', 'Perguntar o que motivou a busca agora', 'Oferecer dois horários para a conversa gratuita'],
@@ -395,6 +404,14 @@ function minutosDesde(iso) { return Math.round((Date.now() - new Date(iso).getTi
 function tempo(min) { if (min < 60) return min + ' min'; if (min < 1440) return Math.round(min / 60) + ' h'; return Math.round(min / 1440) + ' d'; }
 function preencher(txt, l) { var pn = String(l.nome || '').replace(/\s*\(exemplo\)/, '').split(' ')[0]; return txt.replace(/\{nome\}/g, pn).replace(/\{empresa\}/g, l.empresa || 'sua empresa').replace(/\{agenda\}/g, CONFIG.linkAgenda); }
 function linkWa(l, txt) { return 'https://wa.me/' + l.whatsapp + (txt ? '?text=' + encodeURIComponent(txt) : ''); }
+function linkedinDe(l) { return (l.dados || {}).linkedin || ''; }
+function prospect(l) { return l.etapa === 'prospeccao'; }
+/* Botão de contato: WhatsApp quando há número; senão, o perfil do LinkedIn. */
+function btContato(l, extraAttr) {
+  if (l.whatsapp) return '<a class="bt wa sm" href="' + linkWa(l) + '" target="_blank" rel="noopener"' + (extraAttr || '') + '>WhatsApp' + (extraAttr ? '' : ' ' + fmtTel(l.whatsapp)) + '</a>';
+  if (linkedinDe(l)) return '<a class="bt sm" href="' + esc(linkedinDe(l)) + '" target="_blank" rel="noopener"' + (extraAttr || '') + '>LinkedIn</a>';
+  return '';
+}
 function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
 function aberto(l) { return l.etapa !== 'perdido' && l.etapa !== 'concluido'; }
 function progresso(l) { var e = ETAPA[l.etapa]; if (!e || !e.checklist) return 0; var c = (l.checklist || {})[l.etapa] || []; return Math.round(c.filter(Boolean).length / e.checklist.length * 100); }
@@ -417,14 +434,14 @@ function render() {
 
 function linhaLead(l, extra) {
   return '<div class="linha" data-abrir="' + l.id + '"><div><div class="nm">' + esc(l.nome) + '</div><div class="sub">' + esc(l.empresa || '') + (l.empresa ? ' · ' : '') + esc(l.proxima_acao || 'Sem próxima ação') + (l.proxima_data ? ' · ' + fmtData(l.proxima_data) : '') + '</div></div>' +
-    '<div class="acs">' + (extra || '') + pillEtapa(l) + '<a class="bt wa sm" href="' + linkWa(l) + '" target="_blank" rel="noopener" data-parar>WhatsApp</a></div></div>';
+    '<div class="acs">' + (extra || '') + pillEtapa(l) + btContato(l, ' data-parar') + '</div></div>';
 }
 
 function vHoje() {
   var novos = LEADS.filter(function (l) { return l.etapa === 'novo'; }).sort(function (a, b) { return a.criado_em < b.criado_em ? -1 : 1; });
   var acoes = LEADS.filter(function (l) { return aberto(l) && l.etapa !== 'novo' && l.proxima_data && l.proxima_data <= hoje(); }).sort(function (a, b) { return a.proxima_data < b.proxima_data ? -1 : 1; });
   var semana = LEADS.filter(function (l) { var lim = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10); return aberto(l) && l.proxima_data > hoje() && l.proxima_data <= lim; }).sort(function (a, b) { return a.proxima_data < b.proxima_data ? -1 : 1; });
-  var semAcao = LEADS.filter(function (l) { return aberto(l) && !l.proxima_data; });
+  var semAcao = LEADS.filter(function (l) { return aberto(l) && !l.proxima_data && !prospect(l); });
   var naoEnviado = LEADS.filter(function (l) { return l.etapa === 'novo' && (l.origem || '').indexOf('site_') === 0 && l.origem !== 'site_agenda' && !l.whatsapp_enviado; });
   var dia = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -543,7 +560,9 @@ function ferramentas(id) {
   return m[id] || [];
 }
 
-function vNumeros() {
+/* A prospecção fria (LinkedIn) fica fora dos números de leads, que medem quem procurou você. */
+function vNumeros() { vNumerosDe(LEADS.filter(function (l) { return !prospect(l); }), LEADS.filter(prospect).length); }
+function vNumerosDe(LEADS, prosp) {
   var trinta = new Date(Date.now() - 30 * 864e5).toISOString();
   var rec = LEADS.filter(function (l) { return l.criado_em >= trinta; });
   var porOrigem = {}; rec.forEach(function (l) { var o = ORIGENS[l.origem] || l.origem || 'Outro'; porOrigem[o] = (porOrigem[o] || 0) + 1; });
@@ -561,7 +580,7 @@ function vNumeros() {
   $('#vista').innerHTML =
     '<div class="cab"><div><h1>Os seus <em>números.</em></h1><p>O mesmo método que você vende, aplicado na sua empresa.</p></div></div>' +
     '<div class="grade g4">' +
-      '<div class="card kpi"><small>Leads em 30 dias</small><b>' + rec.length + '</b><span>' + LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + ' esperando resposta</span></div>' +
+      '<div class="card kpi"><small>Leads em 30 dias</small><b>' + rec.length + '</b><span>' + LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + ' esperando resposta' + (prosp ? ' · ' + prosp + ' em prospecção' : '') + '</span></div>' +
       '<div class="card kpi"><small>Viraram cliente</small><b>' + Math.round(fechado.length / total * 100) + '%</b><span>' + fechado.length + ' de ' + LEADS.length + ' leads</span></div>' +
       '<div class="card kpi"><small>Propostas em aberto</small><b>' + brl(abertoValor) + '</b><span>em proposta e negociação</span></div>' +
       '<div class="card kpi"><small>Contratos fechados</small><b>' + brl(receita) + '</b><span>' + fechado.length + ' projeto(s)</span></div>' +
@@ -585,7 +604,7 @@ function abrirLead(id) {
   var lista = (l.checklist || {})[l.etapa] || [];
   var idx = e.i != null ? e.i : -1;
   var opcoes = ETAPAS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === l.etapa ? ' selected' : '') + '>' + (x.grupo === 'entrega' ? 'Projeto · ' : '') + esc(x.nome) + '</option>'; }).join('') + '<option value="perdido"' + (l.etapa === 'perdido' ? ' selected' : '') + '>Perdido</option>';
-  var prox = ETAPAS[idx + 1];
+  var prox = prospect(l) ? ETAPA.contato : ETAPAS[idx + 1]; // quem responde na prospecção já está "em conversa"
   var dadosHtml = renderDados(l.dados || {});
 
   $('#camada').innerHTML =
@@ -593,7 +612,7 @@ function abrirLead(id) {
     '<div class="g-topo"><button class="fechar" data-fechar aria-label="Fechar">×</button>' +
       '<h2>' + esc(l.nome) + '</h2><div class="sub">' + esc(l.empresa || 'Empresa não informada') + ' · ' + esc(ORIGENS[l.origem] || l.origem || '') + ' · desde ' + fmtData(l.criado_em) + '</div>' +
       '<div class="etapas-mini">' + ETAPAS.map(function (x) { return '<i class="' + (idx >= x.i ? 'on' : '') + '" title="' + esc(x.nome) + '"></i>'; }).join('') + '</div>' +
-      '<div class="acs"><a class="bt wa sm" href="' + linkWa(l) + '" target="_blank" rel="noopener">WhatsApp ' + fmtTel(l.whatsapp) + '</a>' +
+      '<div class="acs">' + btContato(l) + (l.whatsapp && linkedinDe(l) ? '<a class="bt sm" href="' + esc(linkedinDe(l)) + '" target="_blank" rel="noopener">LinkedIn</a>' : '') +
       (prox && l.etapa !== 'perdido' ? '<button class="bt pri sm" data-avancar="' + prox.id + '">Avançar para: ' + esc(prox.nome) + ' →</button>' : '') +
       (l.etapa !== 'perdido' ? '<button class="bt fantasma sm" data-perder>Marcar como perdido</button>' : '') + '</div>' +
     '</div>' +
@@ -605,7 +624,10 @@ function abrirLead(id) {
           '<div class="saida">✔ Avança quando: ' + esc(e.saida) + '</div></div>' +
           '<div class="card"><div class="lista-tit">Roteiros prontos para ' + esc(String(l.nome).split(' ')[0]) + '</div>' + e.scripts.map(function (s) {
             var t = preencher(s.x, l);
-            return '<div class="script"><b>' + esc(s.t) + '</b><pre>' + esc(t) + '</pre><div class="acs"><a class="bt wa sm" href="' + linkWa(l, t) + '" target="_blank" rel="noopener" data-registrar="' + esc(s.t) + '">Abrir no WhatsApp</a><button class="bt sm" data-copiar="' + esc(t) + '">Copiar</button></div></div>';
+            var abrir = l.whatsapp
+              ? '<a class="bt wa sm" href="' + linkWa(l, t) + '" target="_blank" rel="noopener" data-registrar="' + esc(s.t) + '">Abrir no WhatsApp</a>'
+              : (linkedinDe(l) ? '<a class="bt sm" href="' + esc(linkedinDe(l)) + '" target="_blank" rel="noopener" data-registrar="' + esc(s.t) + '">Abrir o LinkedIn</a>' : '');
+            return '<div class="script"><b>' + esc(s.t) + '</b><pre>' + esc(t) + '</pre><div class="acs">' + abrir + '<button class="bt sm" data-copiar="' + esc(t) + '">Copiar</button></div></div>';
           }).join('') + '</div>') +
       '<div class="card"><div class="lista-tit">Dados <span class="salvo" id="salvo"></span></div><div class="campos">' +
         campo('nome', 'Nome', l.nome) + campo('empresa', 'Empresa', l.empresa) +
@@ -614,7 +636,7 @@ function abrirLead(id) {
         '<div class="campo"><label>Etapa</label><select data-campo="etapa">' + opcoes + '</select></div>' +
         '<div class="campo"><label>Origem</label><select data-campo="origem">' + Object.keys(ORIGENS).map(function (k) { return '<option value="' + k + '"' + (k === l.origem ? ' selected' : '') + '>' + ORIGENS[k] + '</option>'; }).join('') + '</select></div>' +
       '</div></div>' +
-      (dadosHtml ? '<div class="card"><div class="lista-tit">O que a pessoa respondeu no site</div>' + dadosHtml + (l.whatsapp_erro ? '<p class="erro" style="margin-top:8px">Envio automático: ' + esc(l.whatsapp_erro) + '</p>' : '') + '</div>' : '') +
+      (dadosHtml ? '<div class="card"><div class="lista-tit">' + (l.origem === 'linkedin' ? 'Do LinkedIn' : 'O que a pessoa respondeu no site') + '</div>' + dadosHtml + (l.whatsapp_erro ? '<p class="erro" style="margin-top:8px">Envio automático: ' + esc(l.whatsapp_erro) + '</p>' : '') + '</div>' : '') +
       '<div class="card"><div class="lista-tit">Histórico</div><div class="campo" style="margin-bottom:10px"><textarea id="nota" rows="2" placeholder="Anotar algo da conversa..."></textarea><button class="bt sm" id="bt-nota" style="justify-self:start">Salvar anotação</button></div>' +
         '<div class="hist">' + (l.historico || []).slice().reverse().map(function (h) { return '<div>' + esc(h.texto) + '<small>' + new Date(h.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(h.tipo) + '</small></div>'; }).join('') + '</div></div>' +
     '</div></aside>';
@@ -629,6 +651,9 @@ function renderDados(d) {
   if (d.optout) r.push(['WhatsApp oficial', 'Pediu para sair (não enviar mais)']);
   if (d.desafio) r.push(['Desafio', d.desafio]);
   if (d.horario) r.push(['Horário', d.horario]);
+  if (d.cargo) r.push(['Cargo', d.cargo]);
+  if (d.grupo) r.push(['Perfil', d.grupo]);
+  if (d.obs) r.push(['Obs.', d.obs]);
   return r.length ? '<div class="dados">' + r.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' : '';
 }
 function fecharGaveta() { $('#camada').innerHTML = ''; ATUAL = null; render(); }
