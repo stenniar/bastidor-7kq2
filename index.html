@@ -28,9 +28,14 @@ a { color: var(--azul); }
 header.topo { position: sticky; top: 0; z-index: 20; background: var(--navy-2); color: var(--gelo); display: flex; align-items: center; gap: 18px; padding: 10px 20px; flex-wrap: wrap; }
 .marca { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
 .marca em { font-family: var(--serif); color: var(--ouro-cl); font-weight: 400; }
-nav.abas { display: flex; gap: 4px; background: rgba(255,255,255,.06); border-radius: 999px; padding: 4px; }
-nav.abas button { border: 0; background: none; padding: 8px 14px; border-radius: 999px; color: rgba(237,241,242,.75); font-weight: 600; font-size: 13.5px; }
-nav.abas button.on { background: var(--creme); color: var(--navy); }
+nav.areas { display: flex; gap: 4px; background: rgba(255,255,255,.06); border-radius: 999px; padding: 4px; flex-wrap: wrap; }
+nav.areas button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; color: rgba(237,241,242,.75); font-weight: 700; font-size: 13.5px; }
+nav.areas button.on { background: var(--creme); color: var(--navy); }
+nav.areas .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--verm); color: #fff; font-size: 11px; margin-left: 6px; padding: 0 5px; }
+.subbar { background: var(--navy); padding: 6px 20px; }
+nav.abas { display: flex; gap: 2px; max-width: 1500px; margin: 0 auto; }
+nav.abas button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; color: rgba(237,241,242,.7); font-weight: 600; font-size: 13px; }
+nav.abas button.on { background: rgba(237,241,242,.14); color: var(--gelo); }
 nav.abas .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--verm); color: #fff; font-size: 11px; margin-left: 6px; padding: 0 5px; }
 .topo .dir { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 .modo { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(205,170,120,.18); color: var(--ouro-cl); font-weight: 700; }
@@ -204,12 +209,10 @@ input.busca { width: 220px; }
 <div id="app" class="hidden">
   <header class="topo">
     <div class="marca">◐ <span>Central <em>Danny Araújo</em></span></div>
-    <nav class="abas" id="abas">
-      <button data-v="hoje" class="on">Hoje</button>
-      <button data-v="funil">Funil</button>
-      <button data-v="processo">Processo</button>
-      <button data-v="numeros">Números</button>
-      <button data-v="base">Base</button>
+    <nav class="areas" id="areas" aria-label="Menu">
+      <button data-a="central" class="on">Central de leads</button>
+      <button data-a="base">Base · Público C e D</button>
+      <button data-a="b2b">Leads B2B</button>
     </nav>
     <div class="dir">
       <span class="modo hidden" id="selo-demo">Modo demonstração</span>
@@ -218,11 +221,22 @@ input.busca { width: 220px; }
       <button class="bt fantasma sm" id="bt-sair">Sair</button>
     </div>
   </header>
+  <div class="subbar" id="subbar">
+    <nav class="abas" id="abas">
+      <button data-v="hoje" class="on">Hoje</button>
+      <button data-v="funil">Funil</button>
+      <button data-v="processo">Processo</button>
+      <button data-v="numeros">Números</button>
+    </nav>
+  </div>
   <main id="vista"></main>
 </div>
 
 <div id="camada"></div>
 
+<!-- Carregados antes do código principal, para as abas existirem já no primeiro desenho da tela. -->
+<script src="base.js"></script>
+<script src="b2b.js"></script>
 <script>
 /* =====================================================================
    CONFIGURAÇÃO
@@ -238,15 +252,6 @@ var CONFIG = {
    {nome} {empresa} {agenda} viram os dados do lead nos roteiros.
    ===================================================================== */
 var ETAPAS = [
-  { id: 'prospeccao', grupo: 'comercial', nome: 'Prospecção', prazo: '10 conexões por dia útil', horas: 24,
-    objetivo: 'Abrir conversa com decisores que ainda não conhecem você, pelo LinkedIn.',
-    checklist: ['Abrir o perfil e ver o que a empresa faz', 'Pedir conexão com a nota curta', 'Quando aceitar: mandar a mensagem de abertura', 'Se responder: pedir o WhatsApp ou mandar a agenda'],
-    scripts: [
-      { t: 'Nota do convite (até 300 caracteres)', x: 'Oi, {nome}! Sou a Danny, de Natal também. Ajudo empresas daqui a vender mais com o que já chega de procura. Vi o trabalho da {empresa} e quis me conectar.' },
-      { t: 'Abertura (depois que aceitar)', x: 'Obrigada por aceitar, {nome}! Uma curiosidade: hoje, quando alguém procura a {empresa}, quem responde e em quanto tempo? Pergunto porque é aí que costumo achar mais venda perdida.' },
-      { t: 'Convite para a conversa', x: '{nome}, se fizer sentido, te mostro em 45 min onde a {empresa} pode estar deixando venda na mesa. Sem custo. Escolha um horário aqui: {agenda}' }
-    ],
-    saida: 'A pessoa respondeu no LinkedIn ou passou o WhatsApp.' },
   { id: 'novo', grupo: 'comercial', nome: 'Novo lead', prazo: 'Responder em até 15 min', horas: 0.25,
     objetivo: 'Fazer o primeiro contato enquanto o interesse está quente.',
     checklist: ['Ler o diagnóstico ou a simulação que a pessoa fez no site', 'Mandar a mensagem de boas-vindas pelo WhatsApp', 'Perguntar o que motivou a busca agora', 'Oferecer dois horários para a conversa gratuita'],
@@ -397,7 +402,7 @@ var store = {
 function $(s, el) { return (el || document).querySelector(s); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function brl(n) { return 'R$ ' + Math.round(+n || 0).toLocaleString('pt-BR'); }
-function hoje() { return new Date().toISOString().slice(0, 10); }
+function hoje() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } // data local (toISOString virava o dia às 21h)
 function fmtData(d) { if (!d) return ''; var p = d.slice(0, 10).split('-'); return p[2] + '/' + p[1]; }
 function fmtTel(w) { w = String(w || ''); var n = w.slice(2); return n ? '(' + n.slice(0, 2) + ') ' + n.slice(2, n.length - 4) + '-' + n.slice(-4) : ''; }
 function minutosDesde(iso) { return Math.round((Date.now() - new Date(iso).getTime()) / 6e4); }
@@ -405,7 +410,6 @@ function tempo(min) { if (min < 60) return min + ' min'; if (min < 1440) return 
 function preencher(txt, l) { var pn = String(l.nome || '').replace(/\s*\(exemplo\)/, '').split(' ')[0]; return txt.replace(/\{nome\}/g, pn).replace(/\{empresa\}/g, l.empresa || 'sua empresa').replace(/\{agenda\}/g, CONFIG.linkAgenda); }
 function linkWa(l, txt) { return 'https://wa.me/' + l.whatsapp + (txt ? '?text=' + encodeURIComponent(txt) : ''); }
 function linkedinDe(l) { return (l.dados || {}).linkedin || ''; }
-function prospect(l) { return l.etapa === 'prospeccao'; }
 /* Botão de contato: WhatsApp quando há número; senão, o perfil do LinkedIn. */
 function btContato(l, extraAttr) {
   if (l.whatsapp) return '<a class="bt wa sm" href="' + linkWa(l) + '" target="_blank" rel="noopener"' + (extraAttr || '') + '>WhatsApp' + (extraAttr ? '' : ' ' + fmtTel(l.whatsapp)) + '</a>';
@@ -424,12 +428,21 @@ function historico(l, tipo, texto) { l.historico = (l.historico || []).concat([{
    ===================================================================== */
 var VISTA = 'hoje', GRUPO = 'comercial', BUSCA = '', PASSO_SEL = 'novo';
 
+/* Três áreas no menu: Central de leads (com as abas Hoje, Funil, Processo, Números), Base e Leads B2B. */
+var ULTIMA_CENTRAL = 'hoje';
+function area() { return VISTA === 'base' || VISTA === 'b2b' ? VISTA : 'central'; }
 function render() {
+  var a = area();
+  if (a === 'central') ULTIMA_CENTRAL = VISTA;
+  document.querySelectorAll('#areas button').forEach(function (b) { b.classList.toggle('on', b.dataset.a === a); });
   document.querySelectorAll('#abas button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === VISTA); });
+  $('#subbar').classList.toggle('hidden', a !== 'central');
+  $('#bt-novo').classList.toggle('hidden', a !== 'central');
   var urg = LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + LEADS.filter(atrasado).length;
-  var bHoje = $('#abas [data-v="hoje"]');
-  bHoje.innerHTML = 'Hoje' + (urg ? '<span class="badge">' + urg + '</span>' : '');
-  ({ hoje: vHoje, funil: vFunil, processo: vProcesso, numeros: vNumeros, base: vBase })[VISTA]();
+  var badge = urg ? '<span class="badge">' + urg + '</span>' : '';
+  $('#abas [data-v="hoje"]').innerHTML = 'Hoje' + badge;
+  $('#areas [data-a="central"]').innerHTML = 'Central de leads' + (a === 'central' ? '' : badge);
+  ({ hoje: vHoje, funil: vFunil, processo: vProcesso, numeros: vNumeros, base: vBase, b2b: vB2B })[VISTA]();
 }
 
 function linhaLead(l, extra) {
@@ -441,7 +454,7 @@ function vHoje() {
   var novos = LEADS.filter(function (l) { return l.etapa === 'novo'; }).sort(function (a, b) { return a.criado_em < b.criado_em ? -1 : 1; });
   var acoes = LEADS.filter(function (l) { return aberto(l) && l.etapa !== 'novo' && l.proxima_data && l.proxima_data <= hoje(); }).sort(function (a, b) { return a.proxima_data < b.proxima_data ? -1 : 1; });
   var semana = LEADS.filter(function (l) { var lim = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10); return aberto(l) && l.proxima_data > hoje() && l.proxima_data <= lim; }).sort(function (a, b) { return a.proxima_data < b.proxima_data ? -1 : 1; });
-  var semAcao = LEADS.filter(function (l) { return aberto(l) && !l.proxima_data && !prospect(l); });
+  var semAcao = LEADS.filter(function (l) { return aberto(l) && !l.proxima_data; });
   var naoEnviado = LEADS.filter(function (l) { return l.etapa === 'novo' && (l.origem || '').indexOf('site_') === 0 && l.origem !== 'site_agenda' && !l.whatsapp_enviado; });
   var dia = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -560,9 +573,7 @@ function ferramentas(id) {
   return m[id] || [];
 }
 
-/* A prospecção fria (LinkedIn) fica fora dos números de leads, que medem quem procurou você. */
-function vNumeros() { vNumerosDe(LEADS.filter(function (l) { return !prospect(l); }), LEADS.filter(prospect).length); }
-function vNumerosDe(LEADS, prosp) {
+function vNumeros() {
   var trinta = new Date(Date.now() - 30 * 864e5).toISOString();
   var rec = LEADS.filter(function (l) { return l.criado_em >= trinta; });
   var porOrigem = {}; rec.forEach(function (l) { var o = ORIGENS[l.origem] || l.origem || 'Outro'; porOrigem[o] = (porOrigem[o] || 0) + 1; });
@@ -580,7 +591,7 @@ function vNumerosDe(LEADS, prosp) {
   $('#vista').innerHTML =
     '<div class="cab"><div><h1>Os seus <em>números.</em></h1><p>O mesmo método que você vende, aplicado na sua empresa.</p></div></div>' +
     '<div class="grade g4">' +
-      '<div class="card kpi"><small>Leads em 30 dias</small><b>' + rec.length + '</b><span>' + LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + ' esperando resposta' + (prosp ? ' · ' + prosp + ' em prospecção' : '') + '</span></div>' +
+      '<div class="card kpi"><small>Leads em 30 dias</small><b>' + rec.length + '</b><span>' + LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + ' esperando resposta</span></div>' +
       '<div class="card kpi"><small>Viraram cliente</small><b>' + Math.round(fechado.length / total * 100) + '%</b><span>' + fechado.length + ' de ' + LEADS.length + ' leads</span></div>' +
       '<div class="card kpi"><small>Propostas em aberto</small><b>' + brl(abertoValor) + '</b><span>em proposta e negociação</span></div>' +
       '<div class="card kpi"><small>Contratos fechados</small><b>' + brl(receita) + '</b><span>' + fechado.length + ' projeto(s)</span></div>' +
@@ -604,7 +615,7 @@ function abrirLead(id) {
   var lista = (l.checklist || {})[l.etapa] || [];
   var idx = e.i != null ? e.i : -1;
   var opcoes = ETAPAS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === l.etapa ? ' selected' : '') + '>' + (x.grupo === 'entrega' ? 'Projeto · ' : '') + esc(x.nome) + '</option>'; }).join('') + '<option value="perdido"' + (l.etapa === 'perdido' ? ' selected' : '') + '>Perdido</option>';
-  var prox = prospect(l) ? ETAPA.contato : ETAPAS[idx + 1]; // quem responde na prospecção já está "em conversa"
+  var prox = ETAPAS[idx + 1];
   var dadosHtml = renderDados(l.dados || {});
 
   $('#camada').innerHTML =
@@ -692,6 +703,7 @@ document.addEventListener('click', function (ev) {
   if (t.closest('[data-parar]')) return;
   var c;
   if ((c = t.closest('#abas button'))) { VISTA = c.dataset.v; render(); return; }
+  if ((c = t.closest('#areas button'))) { VISTA = c.dataset.a === 'central' ? ULTIMA_CENTRAL : c.dataset.a; render(); window.scrollTo(0, 0); return; }
   if ((c = t.closest('[data-g]'))) { GRUPO = c.dataset.g; render(); return; }
   if ((c = t.closest('[data-passo]'))) { PASSO_SEL = c.dataset.passo; render(); return; }
   if ((c = t.closest('[data-copiar]'))) { navigator.clipboard && navigator.clipboard.writeText(c.dataset.copiar); toast('Copiado'); return; }
@@ -758,7 +770,7 @@ function entrarApp() {
   }).catch(function (e) {
     $('#vista').innerHTML = '<div class="card"><b>Não consegui carregar os leads.</b><p class="erro">' + esc(e.message || e) + '</p><p>Confira se rodou o <code>leads.sql</code> e se o seu e-mail está na tabela <code>equipe</code>.</p></div>';
   });
-  setInterval(function () { if (!ATUAL && VISTA !== 'base' && document.visibilityState === 'visible') store.carregar().then(render); }, 60000);
+  setInterval(function () { if (!ATUAL && area() === 'central' && !$('#camada').innerHTML && document.visibilityState === 'visible') store.carregar().then(render); }, 60000);
 }
 function mostrarLogin() { $('#tela-login').classList.remove('hidden'); }
 
@@ -779,6 +791,5 @@ $('#form-login').addEventListener('submit', function (ev) {
   sb.auth.getSession().then(function (r) { if (r.data && r.data.session) { MODO = 'supabase'; entrarApp(); } else mostrarLogin(); }).catch(mostrarLogin);
 })();
 </script>
-<script src="base.js"></script>
 </body>
 </html>

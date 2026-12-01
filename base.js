@@ -97,7 +97,7 @@ function bComN(lista) { return lista.map(function (x) { return [x[0], x[0] + ' (
 function vBase() {
   if (MODO !== 'supabase' || !sb) { $('#vista').innerHTML = '<div class="card"><b>A Base não aparece no modo demonstração.</b><p class="vazio">Entre com o seu e-mail e senha para ver os seus contatos.</p></div>'; return; }
   if (!BASE) {
-    $('#vista').innerHTML = '<div class="cab"><div><h1>Sua <em>base.</em></h1><p id="b-prog">Carregando os contatos com segurança...</p></div></div>';
+    $('#vista').innerHTML = '<div class="cab"><div><h1>Base · <em>Público C e D.</em></h1><p id="b-prog">Carregando os contatos com segurança...</p></div></div>';
     carregarBase(); return;
   }
   if (BASE_ERRO || !BASE.length) {
@@ -110,7 +110,7 @@ function vBase() {
   var bairros = bDistintos('bairro', naCidade).slice(0, 300).sort(function (a, b) { return a[0].localeCompare(b[0], 'pt-BR'); });
   var nSaude = BASE.filter(function (c) { return c.base_saude; }).length;
   $('#vista').innerHTML =
-    '<div class="cab"><div><h1>Sua <em>base.</em></h1><p>' + BASE.length.toLocaleString('pt-BR') + ' contatos · visível só para você · nada fica salvo neste navegador.</p></div>' +
+    '<div class="cab"><div><h1>Base · <em>Público C e D.</em></h1><p>' + BASE.length.toLocaleString('pt-BR') + ' contatos · visível só para você · nada fica salvo neste navegador.</p></div>' +
     '<div class="filtros"><input class="busca" data-bf="q" placeholder="Buscar nome, telefone, e-mail, bairro" value="' + esc(BF.q) + '" style="width:280px">' +
     '<button class="bt sm" data-blimpar>Limpar filtros</button><button class="bt sm" data-brecarregar title="Buscar de novo no banco">↻</button></div></div>' +
     '<div class="card"><div class="b-filtros">' +
