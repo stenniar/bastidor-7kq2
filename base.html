@@ -232,7 +232,7 @@ function toast(t) { var d = document.createElement('div'); d.className = 'toast'
 function erroSalvar(e) { console.error(e); toast('Não consegui salvar. Verifique a internet.'); }
 function fecharGaveta() { $('#camada').innerHTML = ''; }
 
-function sair() { if (sb) sb.auth.signOut(); BASE = null; location.reload(); }
+function sair() { BASE = null; var recarregar = function () { try { localStorage.removeItem('central_tenant'); localStorage.removeItem('central_modo'); } catch (e) {} location.reload(); }; if (sb) sb.auth.signOut().then(recarregar, recarregar); else recarregar(); }
 document.addEventListener('click', function (ev) {
   if (ev.target.closest('[data-fechar]')) { fecharGaveta(); return; }
   if (ev.target.id === 'bt-sair') { sair(); }

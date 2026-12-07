@@ -1,0 +1,142 @@
+-- =====================================================================
+-- Central Danny / CRM-DA — Etapa 2: integração com o Meta por tenant
+-- Arquivo: sql/02-meta-integracao.sql
+-- ---------------------------------------------------------------------
+-- ESTE ARQUIVO É DOCUMENTAÇÃO DA CONFIGURAÇÃO — não há DDL obrigatório
+-- para a Etapa 2 rodar. As Edge Functions (supabase/functions/) usam
+-- só tabelas e colunas que já existem (tenants, membros, leads, dados
+-- JSONB). O Database Webhook NÃO pode ser criado por SQL: ele é criado
+-- no Dashboard do Supabase (Database -> Webhooks) ou pela Management
+-- API, conforme o passo 3 abaixo.
+--
+-- VERSÃO DA GRAPH API: v27.0 (vigente no changelog do Meta em
+-- 07/12/2026, lançada em 04/11/2026). A versão vive numa única
+-- constante em supabase/functions/_shared/meta.ts.
+--
+-- MAPEAMENTO PAGE ID -> TENANT (nesta etapa, no código; ver §3):
+--   Página da Chama Cine  1394549590416825 -> chamacine
+--   Página pareada @stenniar 1433499159850642 -> danny-araujo
+--
+-- SEGREDOS (Supabase Dashboard -> Edge Functions -> Secrets, ou
+-- `supabase secrets set NOME=valor`). NENHUM deles vai para o repo:
+--   META_PAGE_TOKEN_CHAMACINE        Page access token (longa duração)
+--                                    da Página da Chama, com
+--                                    leads_retrieval.
+--   META_PAGE_TOKEN_DANNY_ARAUJO     Page access token (longa duração)
+--                                    da Página pareada com @stenniar.
+--   META_CRM_DATASET_ID_CHAMACINE    Dataset do CRM (Events Manager)
+--                                    da Chama.
+--   META_CRM_DATASET_ID_DANNY_ARAUJO Dataset do CRM da Danny.
+--   META_CAPI_TOKEN_CHAMACINE        Token CAPI da Chama (usuário de
+--                                    sistema do Gerenciador de Negócios).
+--   META_CAPI_TOKEN_DANNY_ARAUJO     Token CAPI da Danny.
+--   META_APP_SECRET                  App Secret do App do Meta
+--                                    (assinatura X-Hub-Signature-256).
+--   META_VERIFY_TOKEN                String inventada na assinatura do
+--                                    webhook (qualquer valor secreto).
+--   SUPABASE_URL                     URL do projeto (ex.:
+--                                    https://lebvoxferenmncuddkhs.supabase.co)
+--   SUPABASE_SERVICE_ROLE_KEY        Service role key do projeto
+--                                    (só as funções usam; nunca no JS).
+--
+-- PASSOS MANUAIS (ordem — ver o PR da Etapa 2 para o detalhe):
+--   1. Meta for Developers: App (tipo Negócios); produto Webhooks;
+--      assinar a Página no campo `leadgen` com a URL da função
+--      meta-lead-webhook e o META_VERIFY_TOKEN.
+--   2. Events Manager: Conectar dados -> CRM -> criar o dataset de
+--      cada tenant; anotar os dataset IDs; criar o usuário de
+--      sistema e os tokens CAPI.
+--   3. Supabase: criar o Database Webhook abaixo (Dashboard ->
+--      Database -> Webhooks -> Create a new hook):
+--        - Name: leads_update_para_meta_capi
+--        - Table: public.leads
+--        - Events: UPDATE (só UPDATE; INSERT não dispara — o evento
+--          inicial Lead é enviado pela meta-lead-webhook)
+--        - Type: HTTP Request
+--        - Method: POST
+--        - URL: https://<PROJECT_REF>.supabase.co/functions/v1/meta-capi-event
+--        - HTTP Headers: (nenhum obrigatório; a função é pública por
+--          verify_jwt = false — ver supabase/config.toml)
+--      O payload enviado é o padrão do Database Webhook
+--      ({ type, table, record, old_record }); a função só envia ao
+--      Meta se a etapa mudou E o lead tem dados.meta_lead_id.
+--   4. Deploy das funções com o CLI do Supabase (na raiz do repo):
+--        supabase secrets set META_APP_SECRET=... META_VERIFY_TOKEN=... \
+--          META_PAGE_TOKEN_CHAMACINE=... META_PAGE_TOKEN_DANNY_ARAUJO=... \
+--          META_CRM_DATASET_ID_CHAMACINE=... META_CRM_DATASET_ID_DANNY_ARAUJO=... \
+--          META_CAPI_TOKEN_CHAMACINE=... META_CAPI_TOKEN_DANNY_ARAUJO=... \
+--          SUPABASE_SERVICE_ROLE_KEY=...
+--        supabase functions deploy meta-lead-webhook
+--        supabase functions deploy meta-capi-event
+--      (SUPABASE_URL o CLI já conhece pelo link do projeto.)
+--   5. Teste de ponta a ponta ANTES de ligar na campanha real:
+--      lead de teste pelo formulário -> aparece no funil do tenant
+--      certo como Novo lead, origem Meta Ads, com meta_lead_id;
+--      mover contato -> agendado -> diagnostico -> proposta -> ganho
+--      e conferir os eventos no Events Manager do tenant certo (e
+--      nenhum no dataset do outro tenant); marcar um como perdido;
+--      confirmar que um lead do site (sem meta_lead_id) movido de
+--      etapa NÃO gera evento.
+--   6. Campanha: criar/duplicar o conjunto com objetivo
+--      "Conversion Leads" na conta de anúncios do tenant e acompanhar
+--      o custo por lead qualificado por 2 a 4 semanas.
+--
+-- LIMITES HONESTOS (plano §4.6):
+--   - O Meta pede ~200 leads/mês para aprender com a qualidade; a
+--     campanha atual da Chama tem 0 leads registrados — a integração
+--     vale construir agora (gratuita), mas o barateamento real só
+--     aparece com volume.
+--   - A conta de anúncios da Chama Cine não está acessível pelo login
+--     da Danny (pedido de acesso ao dono pendente); o dataset e os
+--     eventos devem ser configurados na conta onde a campanha
+--     efetivamente roda, e migrados depois.
+--   - Escopo: só Lead Ads (formulário instantâneo). Anúncios de
+--     clique para o WhatsApp usam outro mecanismo (CAPI for Business
+--     Messaging, com ctwa_clid) e ficam para uma fase seguinte.
+-- =====================================================================
+
+-- =====================================================================
+-- §1. Nenhum DDL obrigatório nesta etapa.
+-- A função meta-lead-webhook insere em `leads` com service_role e
+-- guarda o ID do Meta em dados.meta_lead_id (JSONB) — sem coluna nova.
+-- =====================================================================
+
+-- =====================================================================
+-- §2. EVOLUÇÃO FUTURA (comentada — NÃO rodar nesta etapa).
+-- Mover o mapa Page ID -> tenant do código para o banco, numa coluna
+-- nova em tenants. Quando isso for feito, a função passa a resolver o
+-- tenant por `SELECT id FROM tenants WHERE meta_page_id = <page_id>`.
+-- =====================================================================
+-- ALTER TABLE public.tenants
+--   ADD COLUMN IF NOT EXISTS meta_page_id text UNIQUE;
+--
+-- UPDATE public.tenants SET meta_page_id = '1394549590416825' WHERE slug = 'chamacine';
+-- UPDATE public.tenants SET meta_page_id = '1433499159850642' WHERE slug = 'danny-araujo';
+
+-- =====================================================================
+-- §3. Consultas de verificação (rodar no SQL Editor depois do deploy
+-- e do primeiro lead de teste).
+-- =====================================================================
+-- Tenants e seus slugs (o roteamento usa o slug):
+-- SELECT slug, nome_exibicao FROM public.tenants ORDER BY slug;
+
+-- Leads vindos do Meta, por tenant (esperado: só no tenant certo):
+-- SELECT t.slug, count(*) AS leads_meta
+-- FROM public.leads l
+-- JOIN public.tenants t ON t.id = l.tenant_id
+-- WHERE l.origem = 'meta_ads'
+-- GROUP BY t.slug;
+
+-- Conferir que o meta_lead_id ficou guardado e o evento Lead enviado:
+-- SELECT nome, etapa, origem,
+--        dados->>'meta_lead_id' AS meta_lead_id,
+--        dados->>'meta_lead_event_sent' AS lead_enviado
+-- FROM public.leads
+-- WHERE origem = 'meta_ads'
+-- ORDER BY criado_em DESC
+-- LIMIT 10;
+
+-- Nenhum lead do site/manual/B2B deve ter meta_lead_id:
+-- SELECT count(*) FROM public.leads
+-- WHERE origem <> 'meta_ads' AND dados->>'meta_lead_id' IS NOT NULL;
+-- (esperado: 0)
