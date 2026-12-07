@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Base · Danny Araújo</title>
+<title>Nexo · Base</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --navy: #122B34; --navy-2: #0C1F27; --azul: #2F6F9F; --azul-cl: #9CC3E0;
-  --ouro: #B08A57; --ouro-cl: #CDAA78; --creme: #F4EFE6; --gelo: #EDF1F2; --branco: #FAF7F2;
-  --tinta: #122B34; --suave: #5B6B71; --ln: rgba(18,43,52,.12); --ln2: rgba(18,43,52,.2);
-  --verde: #2E7D5B; --verm: #B3412E; --amar: #B7791F;
-  --r: 16px; --sans: "Plus Jakarta Sans", system-ui, sans-serif; --serif: "Playfair Display", Georgia, serif;
+  /* Paleta Nexo: verde-azulado escuro + dourado, cores sólidas, sem gradiente. */
+  --navy: #004756; --navy-2: #003642; --azul: #0F6B7A; --azul-cl: #7FC4C6;
+  --ouro: #E6B54E; --ouro-cl: #F2CE7E; --creme: #FFF1E1; --gelo: #F7F3EC; --branco: #FFFDF9;
+  --tinta: #262422; --suave: #6E675F; --ln: rgba(0,71,86,.12); --ln2: rgba(0,71,86,.22);
+  --verde: #2E7D5B; --verm: #B3412E; --amar: #9A6B1F;
+  --r: 18px; --sans: "Plus Jakarta Sans", system-ui, sans-serif; --serif: "Playfair Display", Georgia, serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: var(--sans); background: var(--gelo); color: var(--tinta); font-size: 14.5px; }
+body { margin: 0; font-family: var(--sans); background: var(--gelo); color: var(--tinta); font-size: 15.5px; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--azul); }
@@ -33,7 +34,7 @@ nav.abas button { border: 0; background: none; padding: 8px 14px; border-radius:
 nav.abas button.on { background: var(--creme); color: var(--navy); }
 nav.abas .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--verm); color: #fff; font-size: 11px; margin-left: 6px; padding: 0 5px; }
 .topo .dir { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-.modo { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(205,170,120,.18); color: var(--ouro-cl); font-weight: 700; }
+.modo { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(230,181,78,.18); color: var(--ouro-cl); font-weight: 700; }
 .bt { border: 1px solid var(--ln2); background: #fff; border-radius: 10px; padding: 8px 13px; font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--tinta); }
 .bt:hover { border-color: var(--azul); }
 .bt.pri { background: var(--ouro); border-color: var(--ouro); color: var(--navy-2); }
@@ -155,7 +156,7 @@ input.busca { width: 220px; }
 /* ---------- Modal / login / toast ---------- */
 .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(9,23,30,.5); padding: 16px; }
 .modal .card { width: min(460px, 100%); display: grid; gap: 12px; }
-.login { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(170deg, var(--navy-2), var(--navy)); padding: 20px; }
+.login { min-height: 100vh; display: grid; place-items: center; background: var(--navy-2); padding: 20px; }
 .login .card { width: min(400px, 100%); display: grid; gap: 12px; }
 .login h1 { font-size: 24px; }
 .erro { color: var(--verm); font-size: 13px; font-weight: 600; }
@@ -182,14 +183,21 @@ input.busca { width: 220px; }
 .b-rol { overflow-x: auto; }
 .b-pag { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; font-size: 13px; color: var(--suave); }
 .nota-lgpd { font-size: 12.5px; color: var(--suave); border-left: 3px solid var(--amar); padding: 6px 10px; background: rgba(183,121,31,.06); border-radius: 0 8px 8px 0; }
+/* ---------- Nexo ---------- */
+.nexo-mark { width: 30px; height: 30px; flex: none; }
+.nexo-nome { letter-spacing: .14em; font-weight: 800; }
+.topo .marca-tenant { color: rgba(247,243,236,.72); font-weight: 600; font-size: 13px; border-left: 1px solid rgba(247,243,236,.25); padding-left: 10px; }
+.login .marca-tenant { color: var(--suave); font-weight: 600; font-size: 13px; border-left: 1px solid var(--ln2); padding-left: 10px; }
+
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="nexo-mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#004556"/><polygon points="12,10 20,10 15,38 7,38" fill="#44A3A5"/><polygon points="20,10 27,10 33,38 26,38" fill="#5BB8B8"/><polygon points="31,10 39,10 34,38 26,38" fill="#44A3A5"/><circle cx="38" cy="7" r="2.8" fill="#E6B54E"/></symbol></defs></svg>
 
 <!-- ===== LOGIN ===== -->
 <section class="login hidden" id="tela-login">
   <form class="card" id="form-login">
-    <div class="marca" style="color:var(--navy)">◐ <span>Base <em>Danny Araújo</em></span></div>
+    <div class="marca" style="color:var(--navy)"><svg class="nexo-mark" aria-hidden="true"><use href="#nexo-mark"></use></svg><span class="nexo-nome">NEXO</span><span class="marca-tenant">Base · Danny Araujo</span></div>
     <h1>Entrar</h1>
     <p style="margin:0;color:var(--suave)">Área restrita.</p>
     <div class="campo"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
@@ -202,7 +210,7 @@ input.busca { width: 220px; }
 <!-- ===== APP ===== -->
 <div id="app" class="hidden">
   <header class="topo">
-    <div class="marca">◐ <span>Base <em>Danny Araújo</em></span></div>
+    <div class="marca"><svg class="nexo-mark" aria-hidden="true"><use href="#nexo-mark"></use></svg><span class="nexo-nome">NEXO</span><span class="marca-tenant">Base · Danny Araujo</span></div>
     <div class="dir">
       <span class="modo" id="selo-email" style="background:rgba(237,241,242,.1);color:var(--gelo)"></span>
       <button class="bt fantasma sm" id="bt-sair">Sair</button>
@@ -256,7 +264,7 @@ function entrar() {
     if (!res || res.error) {
       /* Tabela membros indisponível (SQL da Etapa 1 ainda não rodado):
          modo legado — a Base abre como antes. */
-      TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Central Danny Araújo', papel: 'admin' };
+      TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Danny Araujo', papel: 'admin' };
       vBase();
       return;
     }
@@ -269,7 +277,7 @@ function entrar() {
     TENANT_ATUAL = da;
     vBase();
   }).catch(function () {
-    TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Central Danny Araújo', papel: 'admin' };
+    TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Danny Araujo', papel: 'admin' };
     vBase();
   });
 }
