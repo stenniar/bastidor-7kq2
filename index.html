@@ -357,7 +357,7 @@ var ETAPAS = [
 ];
 var PERDIDO = { id: 'perdido', nome: 'Perdido' };
 var MOTIVOS_PERDA = ['Sem resposta', 'Sem perfil', 'Preço', 'Não é o momento', 'Fechou com outra pessoa', 'Outro'];
-var ORIGENS = { site_diagnostico: 'Diagnóstico do site', site_calculadora: 'Calculadora do site', site_agenda: 'Agenda do site', whatsapp: 'WhatsApp oficial', indicacao: 'Indicação', instagram: 'Instagram', linkedin: 'LinkedIn', chama: 'Chama Cine', manual: 'Manual' };
+var ORIGENS = { site_diagnostico: 'Diagnóstico do site', site_calculadora: 'Calculadora do site', site_agenda: 'Agenda do site', whatsapp: 'WhatsApp oficial', indicacao: 'Indicação', instagram: 'Instagram', linkedin: 'LinkedIn', chama: 'Chama Cine', meta_ads: 'Meta Ads', manual: 'Manual' };
 var ETAPA = {}; ETAPAS.forEach(function (e, i) { e.i = i; ETAPA[e.id] = e; }); ETAPA.perdido = PERDIDO;
 
 /* =====================================================================
@@ -770,7 +770,7 @@ document.addEventListener('click', function (ev) {
   if ((c = t.closest('[data-abrir]'))) { abrirLead(c.dataset.abrir); return; }
   if (t.id === 'bt-novo') { modalNovo(); return; }
   if (t.id === 'bt-atualizar') { store.carregar().then(function () { render(); toast('Atualizado'); }); return; }
-  if (t.id === 'bt-sair') { if (MODO === 'supabase' && sb) sb.auth.signOut(); LS.del('central_modo'); location.reload(); return; }
+  if (t.id === 'bt-sair') { var sair = function () { LS.del('central_tenant'); LS.del('central_modo'); location.reload(); }; if (MODO === 'supabase' && sb) sb.auth.signOut().then(sair, sair); else sair(); return; }
 });
 document.addEventListener('change', function (ev) {
   var t = ev.target;
@@ -921,7 +921,7 @@ function mostrarApp() {
 function mostrarLogin() { $('#tela-login').classList.remove('hidden'); }
 
 $('#bt-demo').addEventListener('click', function () { MODO = 'demo'; LS.set('central_modo', 'demo'); TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Central Danny Araújo', papel: 'admin' }; TENANTS = [TENANT_ATUAL]; entrarApp(); });
-$('#bt-sair-tenant').addEventListener('click', function () { if (MODO === 'supabase' && sb) sb.auth.signOut(); location.reload(); });
+$('#bt-sair-tenant').addEventListener('click', function () { var sair = function () { LS.del('central_tenant'); LS.del('central_modo'); location.reload(); }; if (MODO === 'supabase' && sb) sb.auth.signOut().then(sair, sair); else sair(); });
 document.addEventListener('change', function (ev) { if (ev.target.id === 'sel-tenant') trocarTenant(ev.target.value); });
 $('#form-login').addEventListener('submit', function (ev) {
   ev.preventDefault();

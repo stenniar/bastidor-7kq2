@@ -1,0 +1,19 @@
+# =====================================================================
+# CRM-DA — Etapa 2: Meta por tenant
+# ---------------------------------------------------------------------
+# As duas Edge Functions PRECISAM ser públicas (verify_jwt = false):
+#   - meta-lead-webhook: o Meta não envia JWT do Supabase; ele envia
+#     a assinatura X-Hub-Signature-256 (verificada com META_APP_SECRET
+#     dentro da função) e o hub.challenge na verificação.
+#   - meta-capi-event: o Database Webhook do Supabase também não
+#     envia JWT de usuário; a função só aceita leads com meta_lead_id
+#     e registra tudo em log.
+# Sem este arquivo (ou sem o deploy com ele), o Supabase rejeita as
+# chamadas com 401 e nenhum lead entra / nenhum evento sai.
+# =====================================================================
+
+[functions.meta-lead-webhook]
+verify_jwt = false
+
+[functions.meta-capi-event]
+verify_jwt = false
