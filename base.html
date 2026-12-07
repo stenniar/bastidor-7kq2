@@ -219,6 +219,9 @@ var CONFIG = {
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlYnZveGZlcmVubW5jdWRka2hzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MzE4MjUsImV4cCI6MjExMTIwNzgyNX0.YINEQ9ZfuLhFg7ikOYjgvUng7bRfkPbomq1TUWIYfag'
 };
 var sb = null, MODO = 'supabase', VISTA = 'base', EMAIL_LOGADO = '';
+/* Multi-tenant (Etapa 1): base.html é DA-only. TENANT_ATUAL é resolvido
+   em entrar(); sem vínculo com o tenant danny-araujo, a Base não abre. */
+var TENANT_ATUAL = null, TENANTS = [];
 var SAIR_APOS_MIN = 30;   // sai sozinha depois de 30 min sem uso
 
 function $(s, el) { return (el || document).querySelector(s); }
@@ -243,7 +246,32 @@ setInterval(function () { if (BASE && Date.now() - ultimoUso > SAIR_APOS_MIN * 6
 function entrar() {
   $('#tela-login').classList.add('hidden');
   $('#app').classList.remove('hidden');
-  sb.auth.getUser().then(function (r) { EMAIL_LOGADO = (r.data && r.data.user && r.data.user.email) || ''; $('#selo-email').textContent = EMAIL_LOGADO; vBase(); });
+  sb.auth.getUser().then(function (r) {
+    EMAIL_LOGADO = (r.data && r.data.user && r.data.user.email) || '';
+    $('#selo-email').textContent = EMAIL_LOGADO;
+    var uid = r.data && r.data.user && r.data.user.id;
+    if (!uid) return null;
+    return sb.from('membros').select('tenant_id, tenants(id, slug, nome_exibicao)').eq('user_id', uid);
+  }).then(function (res) {
+    if (!res || res.error) {
+      /* Tabela membros indisponível (SQL da Etapa 1 ainda não rodado):
+         modo legado — a Base abre como antes. */
+      TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Central Danny Araújo', papel: 'admin' };
+      vBase();
+      return;
+    }
+    TENANTS = (res.data || []).map(function (m) { return { id: m.tenants.id, slug: m.tenants.slug, nome_exibicao: m.tenants.nome_exibicao }; });
+    var da = TENANTS.find(function (t) { return t.slug === 'danny-araujo'; });
+    if (!da) {
+      $('#vista').innerHTML = '<div class="card"><b>A Base é exclusiva do tenant Danny Araújo.</b><p class="vazio">O e-mail ' + esc(EMAIL_LOGADO) + ' não tem vínculo com o tenant Danny Araújo. Esta página só abre para a Danny Araújo.</p></div>';
+      return;
+    }
+    TENANT_ATUAL = da;
+    vBase();
+  }).catch(function () {
+    TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Central Danny Araújo', papel: 'admin' };
+    vBase();
+  });
 }
 function mostrarLogin() { $('#tela-login').classList.remove('hidden'); }
 

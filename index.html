@@ -194,7 +194,7 @@ input.busca { width: 220px; }
 <!-- ===== LOGIN ===== -->
 <section class="login hidden" id="tela-login">
   <form class="card" id="form-login">
-    <div class="marca" style="color:var(--navy)">◐ <span>Central <em>Danny Araújo</em></span></div>
+    <div class="marca" style="color:var(--navy)">◐ <span>CRM-DA · <em>Danny Araújo</em></span></div>
     <h1>Entrar</h1>
     <p style="margin:0;color:var(--suave)">Leads do site, propostas e projetos em um só lugar.</p>
     <div class="campo"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
@@ -205,16 +205,28 @@ input.busca { width: 220px; }
   </form>
 </section>
 
+<!-- ===== ESCOLHER EMPRESA (só para quem administra mais de um tenant) ===== -->
+<section class="login hidden" id="tela-tenant">
+  <div class="card">
+    <div class="marca" style="color:var(--navy)">◐ <span>CRM-DA</span></div>
+    <h1>Escolher empresa</h1>
+    <p style="margin:0;color:var(--suave)">Você administra mais de uma empresa. Escolha qual Central abrir — dá para trocar depois, no topo.</p>
+    <div id="lista-tenants" style="display:grid;gap:8px"></div>
+    <button class="bt" type="button" id="bt-sair-tenant">Sair</button>
+  </div>
+</section>
+
 <!-- ===== APP ===== -->
 <div id="app" class="hidden">
   <header class="topo">
-    <div class="marca">◐ <span>Central <em>Danny Araújo</em></span></div>
+    <div class="marca">◐ <span id="marca-nome">Central <em>Danny Araújo</em></span></div>
     <nav class="areas" id="areas" aria-label="Menu">
       <button data-a="central" class="on">Central de leads</button>
       <button data-a="base">Base · Público C e D</button>
       <button data-a="b2b">Leads B2B</button>
     </nav>
     <div class="dir">
+      <select id="sel-tenant" class="hidden" title="Trocar de empresa" style="background:var(--navy);color:var(--gelo);border:1px solid rgba(237,241,242,.3);border-radius:10px;padding:7px 9px;font-weight:600;font-size:13px;max-width:190px"></select>
       <span class="modo hidden" id="selo-demo">Modo demonstração</span>
       <button class="bt pri sm" id="bt-novo">+ Novo lead</button>
       <button class="bt fantasma sm" id="bt-atualizar" title="Buscar leads novos">↻</button>
@@ -352,6 +364,36 @@ var ETAPA = {}; ETAPAS.forEach(function (e, i) { e.i = i; ETAPA[e.id] = e; }); E
    DADOS: Supabase (com login) ou demonstração (fica só neste navegador)
    ===================================================================== */
 var sb = null, MODO = 'supabase', LEADS = [];
+/* =====================================================================
+   MULTI-TENANT (Etapa 1 — CRM-DA)
+   TENANT_ATUAL é o tenant ativo da sessão. Se o SQL 01-multi-tenant
+   ainda não foi rodado (tabela `membros` não existe), o app cai no
+   modo legado: TENANT_ATUAL.id é null, nada é filtrado e tudo funciona
+   como antes, para o tenant DA. Depois do SQL rodado, id passa a
+   existir e toda leitura/inserção é carimbada com o tenant.
+   ===================================================================== */
+var TENANTS = [], TENANT_ATUAL = null, TENANT_LEGADO = false;
+function ehDA() { return !TENANT_ATUAL || TENANT_ATUAL.slug === 'danny-araujo'; }
+/* Aplica o filtro de tenant a uma consulta (sem efeito no modo legado). */
+function eqTenant(q) { return (TENANT_ATUAL && TENANT_ATUAL.id) ? q.eq('tenant_id', TENANT_ATUAL.id) : q; }
+/* Carimba o tenant numa linha nova (sem efeito no modo legado/demo). */
+function comTenantId(l) { if (MODO === 'supabase' && TENANT_ATUAL && TENANT_ATUAL.id) l.tenant_id = TENANT_ATUAL.id; return l; }
+/* Textos específicos da Danny que não podem aparecer em outro tenant
+   (caso AmorSaúde, Advocacia Ribeiro, Bernardo Consultoria). No tenant
+   DA e no demo, o texto sai exatamente como está. */
+function ajustarTextoTenant(txt) {
+  if (!TENANT_ATUAL || TENANT_ATUAL.slug === 'danny-araujo' || MODO === 'demo') return txt;
+  var nome = TENANT_ATUAL.nome_exibicao || 'a empresa';
+  return String(txt)
+    .replace(/Aqui é a Danny/g, 'Aqui é a ' + nome)
+    .replace(/Sou a Danny/g, 'Sou da ' + nome)
+    .replace(/na AmorSaúde Natal, organizar o atendimento levou o faturamento de R\$ 40 mil para R\$ 97 mil em 60 dias/g, 'organizar o atendimento já ajudou empresas parecidas com a {empresa} a vender bem mais em poucos meses')
+    .replace(/ \(Advocacia Ribeiro\)/g, '')
+    .replace(/ \(Bernardo Consultoria\)/g, '')
+    .replace(/Caso AmorSaúde Natal como prova/g, 'Um caso de sucesso como prova')
+    .replace(/Contrato da Advocacia Ribeiro/g, 'Contrato')
+    .replace(/Nota fiscal pela Bernardo Consultoria/g, 'Nota fiscal');
+}
 // Armazenamento local seguro (alguns navegadores bloqueiam o localStorage; aí guarda só na memória)
 var MEM = {};
 var LS = {
@@ -380,7 +422,7 @@ var store = {
       LEADS = s ? JSON.parse(s) : demoInicial();
       return Promise.resolve();
     }
-    return sb.from('leads').select('*').order('criado_em', { ascending: false }).then(function (r) {
+    return eqTenant(sb.from('leads').select('*')).order('criado_em', { ascending: false }).then(function (r) {
       if (r.error) throw r.error;
       LEADS = r.data || [];
     });
@@ -388,10 +430,13 @@ var store = {
   salvar: function (l) {
     if (MODO === 'demo') { LS.set('central_demo', JSON.stringify(LEADS)); return Promise.resolve(); }
     var c = Object.assign({}, l); delete c.id; delete c.criado_em; delete c.atualizado_em;
-    return sb.from('leads').update(c).eq('id', l.id).then(function (r) { if (r.error) throw r.error; });
+    var q = sb.from('leads').update(c).eq('id', l.id);
+    if (TENANT_ATUAL && TENANT_ATUAL.id) q = q.eq('tenant_id', TENANT_ATUAL.id); // nunca salvar no tenant vizinho
+    return q.then(function (r) { if (r.error) throw r.error; });
   },
   criar: function (l) {
     if (MODO === 'demo') { l.id = 'n' + Date.now(); l.criado_em = new Date().toISOString(); LEADS.unshift(l); LS.set('central_demo', JSON.stringify(LEADS)); return Promise.resolve(l); }
+    comTenantId(l);
     return sb.from('leads').insert(l).select().single().then(function (r) { if (r.error) throw r.error; LEADS.unshift(r.data); return r.data; });
   }
 };
@@ -407,7 +452,7 @@ function fmtData(d) { if (!d) return ''; var p = d.slice(0, 10).split('-'); retu
 function fmtTel(w) { w = String(w || ''); var n = w.slice(2); return n ? '(' + n.slice(0, 2) + ') ' + n.slice(2, n.length - 4) + '-' + n.slice(-4) : ''; }
 function minutosDesde(iso) { return Math.round((Date.now() - new Date(iso).getTime()) / 6e4); }
 function tempo(min) { if (min < 60) return min + ' min'; if (min < 1440) return Math.round(min / 60) + ' h'; return Math.round(min / 1440) + ' d'; }
-function preencher(txt, l) { var pn = String(l.nome || '').replace(/\s*\(exemplo\)/, '').split(' ')[0]; return txt.replace(/\{nome\}/g, pn).replace(/\{empresa\}/g, l.empresa || 'sua empresa').replace(/\{agenda\}/g, CONFIG.linkAgenda); }
+function preencher(txt, l) { var pn = String(l.nome || '').replace(/\s*\(exemplo\)/, '').split(' ')[0]; txt = ajustarTextoTenant(txt); return txt.replace(/\{nome\}/g, pn).replace(/\{empresa\}/g, l.empresa || 'sua empresa').replace(/\{agenda\}/g, CONFIG.linkAgenda); }
 function linkWa(l, txt) { return 'https://wa.me/' + l.whatsapp + (txt ? '?text=' + encodeURIComponent(txt) : ''); }
 function linkedinDe(l) { return (l.dados || {}).linkedin || ''; }
 /* Botão de contato: WhatsApp quando há número; senão, o perfil do LinkedIn. */
@@ -434,6 +479,9 @@ function area() { return VISTA === 'base' || VISTA === 'b2b' ? VISTA : 'central'
 function render() {
   var a = area();
   if (a === 'central') ULTIMA_CENTRAL = VISTA;
+  /* A Base C e D é exclusiva do tenant DA: some do menu nos outros tenants. */
+  if (!ehDA() && VISTA === 'base') VISTA = ULTIMA_CENTRAL;
+  $('#areas [data-a="base"]').classList.toggle('hidden', !ehDA());
   document.querySelectorAll('#areas button').forEach(function (b) { b.classList.toggle('on', b.dataset.a === a); });
   document.querySelectorAll('#abas button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === VISTA); });
   $('#subbar').classList.toggle('hidden', a !== 'central');
@@ -457,9 +505,10 @@ function vHoje() {
   var semAcao = LEADS.filter(function (l) { return aberto(l) && !l.proxima_data; });
   var naoEnviado = LEADS.filter(function (l) { return l.etapa === 'novo' && (l.origem || '').indexOf('site_') === 0 && l.origem !== 'site_agenda' && !l.whatsapp_enviado; });
   var dia = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  var quem = ehDA() ? 'Danny' : (TENANT_ATUAL ? TENANT_ATUAL.nome_exibicao : 'Danny');
 
   $('#vista').innerHTML =
-    '<div class="cab"><div><h1>' + (new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite') + ', <em>Danny.</em></h1><p>' + dia + ' · ' + novos.length + ' lead(s) para responder e ' + acoes.length + ' ação(ões) para hoje.</p></div></div>' +
+    '<div class="cab"><div><h1>' + (new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite') + ', <em>' + esc(quem) + '.</em></h1><p>' + dia + ' · ' + novos.length + ' lead(s) para responder e ' + acoes.length + ' ação(ões) para hoje.</p></div></div>' +
     '<div class="grade g2">' +
       '<div class="card"><div class="lista-tit">⚡ Responder agora <span class="pill verm">meta: 15 min</span></div>' +
         (novos.length ? novos.map(function (l) { var mi = minutosDesde(l.criado_em); return linhaLead(l, '<span class="pill ' + (mi > 15 ? 'verm' : 'verde') + '">há ' + tempo(mi) + '</span>'); }).join('') : '<p class="vazio">Nenhum lead esperando. 👏</p>') +
@@ -547,12 +596,12 @@ function vProcesso() {
       '<div class="card detalhe"><span class="pill ' + (e.grupo === 'entrega' ? 'ouro' : 'azul') + '">' + (e.grupo === 'entrega' ? 'Projeto' : 'Comercial') + '</span>' +
         '<h2 style="margin-top:8px">' + esc(e.nome) + '</h2><div class="meta"><span class="pill">⏱ ' + esc(e.prazo) + '</span></div>' +
         '<p style="margin:0;font-size:15px">' + esc(e.objetivo) + '</p>' +
-        '<div class="bloco"><b>Checklist</b><ul>' + e.checklist.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="bloco"><b>Checklist</b><ul>' + e.checklist.map(function (c) { return '<li>' + esc(ajustarTextoTenant(c)) + '</li>'; }).join('') + '</ul></div>' +
         '<div class="saida">✔ Avança quando: ' + esc(e.saida) + '</div></div>' +
       '<div class="card"><div class="bloco" style="margin-top:0"><b>Roteiros de mensagem</b>' + e.scripts.map(function (s) {
-        return '<div class="script"><b>' + esc(s.t) + '</b><pre>' + esc(s.x) + '</pre><div class="acs"><button class="bt sm" data-copiar="' + esc(s.x) + '">Copiar</button></div></div>';
+        return '<div class="script"><b>' + esc(s.t) + '</b><pre>' + esc(ajustarTextoTenant(s.x)) + '</pre><div class="acs"><button class="bt sm" data-copiar="' + esc(ajustarTextoTenant(s.x)) + '">Copiar</button></div></div>';
       }).join('') + '</div>' +
-      '<div class="bloco"><b>Ferramentas desta etapa</b><ul>' + ferramentas(e.id).map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul></div></div>' +
+      '<div class="bloco"><b>Ferramentas desta etapa</b><ul>' + ferramentas(e.id).map(function (f) { return '<li>' + ajustarTextoTenant(f) + '</li>'; }).join('') + '</ul></div></div>' +
     '</div>';
 }
 function ferramentas(id) {
@@ -589,7 +638,7 @@ function vNumeros() {
   var maxF = chegaram[0].n || 1;
 
   $('#vista').innerHTML =
-    '<div class="cab"><div><h1>Os seus <em>números.</em></h1><p>O mesmo método que você vende, aplicado na sua empresa.</p></div></div>' +
+    '<div class="cab"><div><h1>Os seus <em>números.</em></h1><p>' + (ehDA() ? 'O mesmo método que você vende, aplicado na sua empresa.' : 'Os números da sua operação, no mesmo lugar.') + '</p></div></div>' +
     '<div class="grade g4">' +
       '<div class="card kpi"><small>Leads em 30 dias</small><b>' + rec.length + '</b><span>' + LEADS.filter(function (l) { return l.etapa === 'novo'; }).length + ' esperando resposta</span></div>' +
       '<div class="card kpi"><small>Viraram cliente</small><b>' + Math.round(fechado.length / total * 100) + '%</b><span>' + fechado.length + ' de ' + LEADS.length + ' leads</span></div>' +
@@ -631,7 +680,7 @@ function abrirLead(id) {
       (l.etapa === 'perdido'
         ? '<div class="card"><b>Perdido:</b> ' + esc(l.motivo_perda || '') + '<div style="margin-top:10px"><button class="bt sm" data-avancar="contato">Reabrir negociação</button></div></div>'
         : '<div class="card"><div class="lista-tit">' + esc(e.nome) + ' <span class="pill">⏱ ' + esc(e.prazo) + '</span></div><p style="margin:0 0 8px;color:var(--suave)">' + esc(e.objetivo) + '</p>' +
-          e.checklist.map(function (c, i) { return '<label class="check ' + (lista[i] ? 'feito' : '') + '"><input type="checkbox" data-ck="' + i + '"' + (lista[i] ? ' checked' : '') + '><span>' + esc(c) + '</span></label>'; }).join('') +
+          e.checklist.map(function (c, i) { return '<label class="check ' + (lista[i] ? 'feito' : '') + '"><input type="checkbox" data-ck="' + i + '"' + (lista[i] ? ' checked' : '') + '><span>' + esc(ajustarTextoTenant(c)) + '</span></label>'; }).join('') +
           '<div class="saida">✔ Avança quando: ' + esc(e.saida) + '</div></div>' +
           '<div class="card"><div class="lista-tit">Roteiros prontos para ' + esc(String(l.nome).split(' ')[0]) + '</div>' + e.scripts.map(function (s) {
             var t = preencher(s.x, l);
@@ -702,6 +751,7 @@ document.addEventListener('click', function (ev) {
   var t = ev.target;
   if (t.closest('[data-parar]')) return;
   var c;
+  if ((c = t.closest('[data-tenant]'))) { escolherTenant(c.dataset.tenant); return; }
   if ((c = t.closest('#abas button'))) { VISTA = c.dataset.v; render(); return; }
   if ((c = t.closest('#areas button'))) { VISTA = c.dataset.a === 'central' ? ULTIMA_CENTRAL : c.dataset.a; render(); window.scrollTo(0, 0); return; }
   if ((c = t.closest('[data-g]'))) { GRUPO = c.dataset.g; render(); return; }
@@ -757,24 +807,122 @@ document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && 
    INÍCIO
    ===================================================================== */
 var EMAIL_LOGADO = '';
-function entrarApp() {
+var INTERVALO_ON = false;
+/* Resolve os tenants do usuário logado (tabela `membros`).
+   - 1 tenant: entra direto nele.
+   - Vários (Danny/admin): mostra o seletor (visão raiz CRM-DA).
+   - Tabela `membros` inexistente (SQL da Etapa 1 ainda não rodado):
+     modo legado — tudo como antes, sem filtro de tenant.
+   - Query OK mas zero vínculos: o usuário não entra (sem tenant). */
+function resolverTenants() {
+  if (MODO !== 'supabase' || !sb) return Promise.resolve();
+  return sb.auth.getUser().then(function (r) {
+    var uid = r.data && r.data.user && r.data.user.id;
+    if (!uid) return;
+    return sb.from('membros').select('papel, tenant_id, tenants(id, slug, nome_exibicao)').eq('user_id', uid).then(function (res) {
+      if (res.error) throw res.error;
+      TENANTS = (res.data || []).map(function (m) {
+        return { id: m.tenants.id, slug: m.tenants.slug, nome_exibicao: m.tenants.nome_exibicao, papel: m.papel };
+      });
+      var salvo = LS.get('central_tenant');
+      var achado = TENANTS.find(function (t) { return t.slug === salvo; });
+      if (achado) TENANT_ATUAL = achado;
+      else if (TENANTS.length === 1) TENANT_ATUAL = TENANTS[0];
+      else TENANT_ATUAL = null;
+    });
+  }).catch(function (e) {
+    console.warn('resolverTenants: modo legado (membros indisponível)', e);
+    TENANT_LEGADO = true;
+    TENANTS = [{ id: null, slug: 'danny-araujo', nome_exibicao: 'Central Danny Araújo', papel: 'admin' }];
+    TENANT_ATUAL = TENANTS[0];
+  });
+}
+/* Mostra o nome do tenant no topo e o seletor (só para multi-tenant). */
+function aplicarTenantNoTopo() {
+  var nome = TENANT_ATUAL ? TENANT_ATUAL.nome_exibicao : 'Central Danny Araújo';
+  var m = $('#marca-nome');
+  if (m) m.innerHTML = 'Central <em>' + esc(nome.replace(/^Central /, '')) + '</em>';
+  document.title = nome + ' · Central';
+  var sel = $('#sel-tenant');
+  if (sel) {
+    sel.classList.toggle('hidden', !(TENANTS.length > 1));
+    sel.innerHTML = TENANTS.map(function (tn) {
+      return '<option value="' + esc(tn.slug) + '"' + (TENANT_ATUAL && tn.slug === TENANT_ATUAL.slug ? ' selected' : '') + '>' + esc(tn.nome_exibicao) + '</option>';
+    }).join('');
+  }
+}
+function mostrarSeletorTenant() {
+  $('#app').classList.add('hidden');
   $('#tela-login').classList.add('hidden');
+  var t = $('#tela-tenant');
+  t.classList.remove('hidden');
+  $('#lista-tenants').innerHTML = TENANTS.map(function (tn) {
+    return '<button class="bt nav" type="button" data-tenant="' + esc(tn.slug) + '" style="justify-content:flex-start">' + esc(tn.nome_exibicao) + (tn.papel === 'admin' ? ' · admin' : '') + '</button>';
+  }).join('');
+}
+function escolherTenant(slug) {
+  var tn = TENANTS.find(function (x) { return x.slug === slug; });
+  if (!tn) return;
+  TENANT_ATUAL = tn;
+  LS.set('central_tenant', slug);
+  mostrarApp();
+}
+function trocarTenant(slug) {
+  var tn = TENANTS.find(function (x) { return x.slug === slug; });
+  if (!tn || (TENANT_ATUAL && tn.slug === TENANT_ATUAL.slug)) return;
+  TENANT_ATUAL = tn;
+  LS.set('central_tenant', slug);
+  LEADS = []; B2B = null; B2B_EMP = null; BASE = null;
+  VISTA = 'hoje'; ULTIMA_CENTRAL = 'hoje';
+  aplicarTenantNoTopo();
+  store.carregar().then(render).catch(function (e) { toast('Não consegui carregar os leads.'); console.error(e); });
+}
+function entrarApp() {
+  if (MODO === 'demo' && !TENANT_ATUAL) {
+    TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Central Danny Araújo', papel: 'admin' };
+    TENANTS = [TENANT_ATUAL];
+  }
+  $('#tela-login').classList.add('hidden');
+  $('#tela-tenant').classList.add('hidden');
+  var antes = (MODO === 'supabase' && sb)
+    ? sb.auth.getUser().then(function (r) { EMAIL_LOGADO = (r.data && r.data.user && r.data.user.email) || ''; }).then(resolverTenants)
+    : Promise.resolve();
+  antes.then(function () {
+    if (MODO === 'supabase' && !TENANT_LEGADO && TENANTS.length === 0) {
+      if (sb) sb.auth.signOut();
+      $('#tela-login').classList.remove('hidden');
+      $('#l-erro').textContent = 'Este e-mail não tem vínculo com nenhuma empresa. Peça para vincularem este e-mail a um tenant na tabela membros.';
+      return;
+    }
+    if (MODO === 'supabase' && TENANTS.length > 1 && !TENANT_ATUAL) { mostrarSeletorTenant(); return; }
+    mostrarApp();
+  });
+}
+function mostrarApp() {
+  $('#tela-login').classList.add('hidden');
+  $('#tela-tenant').classList.add('hidden');
   $('#app').classList.remove('hidden');
   $('#selo-demo').classList.toggle('hidden', MODO !== 'demo');
-  var antes = (MODO === 'supabase' && sb) ? sb.auth.getUser().then(function (r) { EMAIL_LOGADO = (r.data && r.data.user && r.data.user.email) || ''; var s = $('#selo-demo'); s.textContent = EMAIL_LOGADO; s.classList.remove('hidden'); s.style.background = 'rgba(237,241,242,.1)'; s.style.color = 'var(--gelo)'; }) : Promise.resolve();
+  aplicarTenantNoTopo();
+  var antes = (MODO === 'supabase' && sb) ? Promise.resolve().then(function () { var s = $('#selo-demo'); s.textContent = EMAIL_LOGADO; s.classList.remove('hidden'); s.style.background = 'rgba(237,241,242,.1)'; s.style.color = 'var(--gelo)'; }) : Promise.resolve();
   antes.then(function () { return store.carregar(); }).then(function () {
     render();
     if (MODO === 'supabase' && !LEADS.length) {
-      $('#vista').insertAdjacentHTML('afterbegin', '<div class="card" style="margin-bottom:14px;border-color:var(--amar)"><b>Nenhum lead visível para ' + esc(EMAIL_LOGADO) + '.</b><p style="margin:6px 0 0;color:var(--suave)">Se já chegaram leads pelo site, este e-mail não está liberado na tabela <code>equipe</code>. Rode o arquivo <code>correcao-acesso-central.sql</code> no Supabase e clique em ↻.</p></div>');
+      $('#vista').insertAdjacentHTML('afterbegin', '<div class="card" style="margin-bottom:14px;border-color:var(--amar)"><b>Nenhum lead visível para ' + esc(EMAIL_LOGADO) + '.</b><p style="margin:6px 0 0;color:var(--suave)">Se já chegaram leads pelo site, confira se este e-mail tem vínculo com um tenant na tabela <code>membros</code> (SQL <code>sql/01-multi-tenant.sql</code>) e clique em ↻.</p></div>');
     }
   }).catch(function (e) {
     $('#vista').innerHTML = '<div class="card"><b>Não consegui carregar os leads.</b><p class="erro">' + esc(e.message || e) + '</p><p>Confira se rodou o <code>leads.sql</code> e se o seu e-mail está na tabela <code>equipe</code>.</p></div>';
   });
-  setInterval(function () { if (!ATUAL && area() === 'central' && !$('#camada').innerHTML && document.visibilityState === 'visible') store.carregar().then(render); }, 60000);
+  if (!INTERVALO_ON) {
+    INTERVALO_ON = true;
+    setInterval(function () { if (!ATUAL && area() === 'central' && !$('#camada').innerHTML && document.visibilityState === 'visible') store.carregar().then(render); }, 60000);
+  }
 }
 function mostrarLogin() { $('#tela-login').classList.remove('hidden'); }
 
-$('#bt-demo').addEventListener('click', function () { MODO = 'demo'; LS.set('central_modo', 'demo'); entrarApp(); });
+$('#bt-demo').addEventListener('click', function () { MODO = 'demo'; LS.set('central_modo', 'demo'); TENANT_ATUAL = { id: null, slug: 'danny-araujo', nome_exibicao: 'Central Danny Araújo', papel: 'admin' }; TENANTS = [TENANT_ATUAL]; entrarApp(); });
+$('#bt-sair-tenant').addEventListener('click', function () { if (MODO === 'supabase' && sb) sb.auth.signOut(); location.reload(); });
+document.addEventListener('change', function (ev) { if (ev.target.id === 'sel-tenant') trocarTenant(ev.target.value); });
 $('#form-login').addEventListener('submit', function (ev) {
   ev.preventDefault();
   if (!sb) { $('#l-erro').textContent = 'Sem conexão com o banco. Use o modo demonstração ou verifique a internet.'; return; }

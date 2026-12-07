@@ -96,6 +96,12 @@ function bComN(lista) { return lista.map(function (x) { return [x[0], x[0] + ' (
 
 function vBase() {
   if (MODO !== 'supabase' || !sb) { $('#vista').innerHTML = '<div class="card"><b>A Base não aparece no modo demonstração.</b><p class="vazio">Entre com o seu e-mail e senha para ver os seus contatos.</p></div>'; return; }
+  /* Multi-tenant (Etapa 1): a Base C e D é exclusiva do tenant DA.
+     TENANT_ATUAL ausente = modo legado (SQL ainda não rodado): libera. */
+  if (typeof TENANT_ATUAL !== 'undefined' && TENANT_ATUAL && TENANT_ATUAL.slug && TENANT_ATUAL.slug !== 'danny-araujo') {
+    $('#vista').innerHTML = '<div class="card"><b>A Base é exclusiva do tenant Danny Araújo.</b><p class="vazio">Você está no tenant ' + esc(TENANT_ATUAL.nome_exibicao || TENANT_ATUAL.slug) + '. A Base · Público C e D só aparece para a Danny Araújo.</p></div>';
+    return;
+  }
   if (!BASE) {
     $('#vista').innerHTML = '<div class="cab"><div><h1>Base · <em>Público C e D.</em></h1><p id="b-prog">Carregando os contatos com segurança...</p></div></div>';
     carregarBase(); return;
