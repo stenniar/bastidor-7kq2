@@ -60,6 +60,9 @@ function b2bLinkBuscaDecisores(emp) {
 }
 
 /* ---------- dados ---------- */
+/* Multi-tenant (Etapa 1): sem efeito no modo legado/demo (sem tenant_id). */
+function b2bEqTenant(q) { return (typeof TENANT_ATUAL !== 'undefined' && TENANT_ATUAL && TENANT_ATUAL.id) ? q.eq('tenant_id', TENANT_ATUAL.id) : q; }
+function b2bComTenantId(o) { if (MODO === 'supabase' && typeof TENANT_ATUAL !== 'undefined' && TENANT_ATUAL && TENANT_ATUAL.id) o.tenant_id = TENANT_ATUAL.id; return o; }
 function b2bDemo() {
   var d = function (n) { return b2bDiasUteis(n); };
   return {
@@ -84,7 +87,7 @@ var b2bStore = {
     var todos = function (tab) {
       var tudo = [];
       var pag = function (de) {
-        return sb.from(tab).select('*').order('id').range(de, de + 999).then(function (r) {
+        return b2bEqTenant(sb.from(tab).select('*')).order('id').range(de, de + 999).then(function (r) {
           if (r.error) throw r.error;
           tudo = tudo.concat(r.data || []);
           return (r.data || []).length === 1000 ? pag(de + 1000) : tudo;
@@ -97,15 +100,16 @@ var b2bStore = {
   salvar: function (c, campos) {
     Object.assign(c, campos);
     if (MODO === 'demo') { this.guardarDemo(); return Promise.resolve(); }
-    return sb.from('b2b_contatos').update(campos).eq('id', c.id).then(function (r) { if (r.error) throw r.error; });
+    return b2bEqTenant(sb.from('b2b_contatos').update(campos).eq('id', c.id)).then(function (r) { if (r.error) throw r.error; });
   },
   salvarEmp: function (e, campos) {
     Object.assign(e, campos);
     if (MODO === 'demo') { this.guardarDemo(); return Promise.resolve(); }
-    return sb.from('b2b_empresas').update(campos).eq('id', e.id).then(function (r) { if (r.error) throw r.error; });
+    return b2bEqTenant(sb.from('b2b_empresas').update(campos).eq('id', e.id)).then(function (r) { if (r.error) throw r.error; });
   },
   criar: function (c) {
     if (MODO === 'demo') { c.id = 'n' + Date.now(); B2B.unshift(c); this.guardarDemo(); return Promise.resolve(c); }
+    b2bComTenantId(c);
     return sb.from('b2b_contatos').insert(c).select().single().then(function (r) { if (r.error) throw r.error; B2B.unshift(r.data); return r.data; });
   }
 };
